@@ -1,243 +1,118 @@
 ---
 name: skill-distiller
-description: Distill a successful chat, project workflow, repeated agent behavior, or a way of thinking into a reusable cross-runtime skill (Agent Skills standard for Antigravity, Claude Code, Codex, Gemini CLI, Cursor, OpenCode, and .agents). Use when the user wants to "skillify" a process, capture a reasoning/voice mode that just worked, create a new skill from what just worked, generalize a workflow without overfitting one project, or update a skillpack/plugin with reusable instructions.
+description: >-
+  Distill a proven workflow, repeated agent behavior, or thinking mode into a lean,
+  cross-runtime Agent Skill (SKILL.md) without overfitting one project. Use when the
+  user wants to "skillify" a process, capture a reasoning mode that worked, or upgrade
+  a skillpack skill for Antigravity, Claude Code, Codex, and .agents hosts.
 ---
 
-# Skill Distiller - Workflow To Reusable Skill
+# Skill Distiller — Workflow & Thinking Mode to Reusable Skill
 
-This skill turns a successful interaction pattern into a reusable agent skill.
+Turn a battle-tested interaction pattern into a portable, high-ROI Agent Skill (`SKILL.md`). The job is not to archive a chat transcript into markdown; it is to extract the non-obvious lens, failure guards, and execution contracts that reliably raise agent performance across future tasks and runtimes.
 
-It is a meta-workflow: it extracts what mattered, removes one-off details, writes a clear `SKILL.md`, and places it in the right skillpack or plugin structure when asked.
+## When to use / decline
 
-## Activation
+Use when the user asks to "skillify this", "make this into a skill", "distill what worked", "capture this way of thinking", or update/elevate an existing skill in a plugin or `.agents/skills/`.
 
-Use this skill for requests like:
+Decline (and just execute the task normally) when the user only needs a one-time answer, or when the workflow has not yet succeeded on a real task — discuss foundations first rather than freezing untested speculation.
 
-- "make this into a skill"
-- "skillify this workflow"
-- "distill what we did"
-- "capture this way of thinking / this mode"
-- "what did you need to know before executing?"
-- "make a videos/storyboard skill"
-- "add this to my skillpack"
-- "create a reusable Codex skill from this"
+## Empirical Principles (Why This Shape Wins)
 
-Do not use this skill for ordinary task execution unless the user wants the workflow itself captured.
+1. **Failure-grounded genesis.** Start from observed failures, user corrections, real transcripts, and domain gotchas — never from generic LLM priors. Skills generated blind from general model knowledge consistently underperform having no skill at all, because they encode obvious defaults while missing real traps.
+2. **Explain the *why*, skip the shouting.** Frontier reasoning models respond better to calm, outcome-first directives backed by reasoning (*"do X because Y causes Z"*) than to ALL-CAPS `CRITICAL`/`ALWAYS`/`NEVER` walls or long negative checklists, which induce overtriggering, compliance loops, and overthinking.
+3. **Standard-length sweet spot (`~6–14 KB`, hard ceiling `< 18 KB`).** Concise, focused procedural and cognitive skills outperform exhaustive documentation bundles by wide margins — and stay safely clear of Antigravity's `24,000`-byte bottom-truncation cliff.
+4. **Effort-safe progressive disclosure.** Inline the top **3–5 worst footguns directly inside `SKILL.md` (`## Gotchas`)** so low-effort models catch them without extra reads. Offload *only* **1–3 explicitly gated secondary paths** to shallow 1-level `references/` files (*"Read `references/X.md` only when Y"*), preventing high-effort models from burning tool loops reading dozens of pointer files.
+5. **Eviction-safe descriptions (`~220–380 chars`).** Frontmatter `description` is loaded on every turn across every runtime, and harnesses with aggregate customization budgets (e.g., Antigravity's 20k-token cap) evict the *largest* entries first to name-only. Keep descriptions third-person, imperative (*"Use when..."*), pushy on user intent, and free of body-only implementation trivia.
+6. **Asymmetric chaining.** Distinguish **user-invoked ceremonies** (heavy or side-effect workflows; consider `disable-model-invocation: true` where supported) from **model-invoked capabilities**. A user-invoked skill may call a model-invoked skill, but never silently chain one user-invoked ceremony into another.
 
 ## Preflight
 
-Before writing files, establish:
+Before writing files, settle only what is genuinely unclear:
 
-- skill archetype: a **procedure/workflow** skill (does a task) or a **thinking-mode/voice** skill (installs a way of reasoning). This changes the shape — see Skill Shape.
-- target host: host-agnostic (`.agents` / Agent Skills standard — default), or specific to Antigravity (`agy`), Claude Code, Codex, Gemini CLI, etc.
-- host coupling: does the skill touch host-specific paths or tools? If not, keep it host-agnostic and add **no** host-selection logic — a pure-reasoning skill is agnostic by default.
-- target package: existing plugin, flat skill folder, project-scoped skill, or new plugin
-- skill name and namespace
-- trigger phrases
-- workflow scope: what this skill should do
-- explicit exclusions: what this skill should not do
-- the skill's own worst failure mode, and the guard built into the skill to defend against it
-- required companion skills or tools
-- safety boundaries: file edits, generation, web research, destructive actions
-- required outputs
-- what must remain general instead of project-specific
+- **Archetype:** **Procedure / Workflow** (executes a task) or **Thinking-Mode / Voice** (installs a reasoning lens and conversational texture — here the *feel* is the spec).
+- **Destination:** Narrowest natural home — `workbench` (meta-agent workflows, research, memory, prompt/skill craft, reasoning modes), `videos` (preproduction/storyboards), `hats` (operating roles), `extra` (personal utilities), or repo-local `.agents/skills/`.
+- **Boundaries & worst failure:** What the skill owns, what it explicitly hands off, its single worst failure mode, and the concrete defense built into the skill itself.
+- **Host coupling:** Pure-reasoning skills are host-agnostic by default; add host-specific paths or manifests only when the skill physically touches runtime directories or tools.
 
-If the user is still shaping the concept, discuss foundations first. Do not rush into files.
+## Two Lean Archetypes (State Each Rule Once)
 
-## Distillation Questions
+Eliminate 3×–4× repetition across `Posture`, `Hard Rules`, `Guardrails`, `Quality Gate`, and `What Not To Do`. Put prohibitions inside `## Gotchas` with the *why*, and put falsifiable pass criteria inside `## Quality Gate`.
 
-Use these to extract the skill:
-
-- Is the prize a *procedure* or a *way of thinking / a voice*? If the latter, the feel is the spec — capture behavior and texture, not just steps.
-- What did the user repeatedly care about?
-- What mistakes did earlier attempts make?
-- What did the agent need to inspect before acting?
-- What decisions had to be confirmed before execution?
-- What outputs made the workflow useful?
-- Which constraints were taste-specific, and which were generally useful?
-- Which tool pairing was essential?
-- What is this skill's own worst failure mode, and how can its core discipline guard against it?
-- What two maximally-different cases prove this generalizes? (you need at least two — see Avoiding Overfit)
-- What failure modes should future agents detect?
-- Which examples help without becoming mandatory one-off rules?
-
-## Generalization Rules
-
-Keep skills reusable.
-
-Do:
-
-- encode decision gates
-- encode review criteria
-- encode tool boundaries
-- encode output formats
-- encode failure diagnosis
-- triangulate with two or more maximally-different worked examples (see Avoiding Overfit)
-- include examples as examples, labeled as instances with the abstract procedure above them
-- carry depth/provenance as "hidden bones" the agent uses but never recites at runtime
-- give the skill a runtime escape hatch: when it should decline and what to do instead
-- make the Quality Gate a falsifiable self-test with a redo trigger
-- if the skill reads or writes a shared repo artifact (a ledger, map, or vision doc at
-  repo root), name the artifact and which sibling skills also touch it — wiring is part
-  of the skill
-- include "do not use for" boundaries
-- state when to ask a concise question
-
-Do not:
-
-- hard-code one project's frame numbers, branch names, file paths, or product copy unless the skill is project-scoped
-- ship a skill with a single worked example — one point overfits
-- turn a successful example into the only valid workflow
-- recite a skill's "hidden bones" (academic scaffolding/provenance) to the user at runtime
-- force the procedure template onto a thinking-mode skill
-- bury important constraints in prose that is hard to scan
-- mix unrelated workflows into one skill
-- make the skill over-authoritative when the user still needs taste exploration
-- install global symlinks when plugin discovery is the intended path
-
-## Avoiding Overfit — the mechanism, not just the warning
-
-"Don't overfit" is useless as a warning by itself. Use the mechanism:
-
-- **Triangulate.** Use **two or more maximally-different worked examples**, not one. One
-  example teaches the agent to memorize a point; two distant ones force it to generalize
-  from the *delta* between them. Pick cases that differ in both *subject* and *frame*
-  (e.g. a CLI harness reasoned about via biology AND a bug-fix orchestrator via supply-chain
-  logistics — different target, different source domain).
-- **Examples are calibration, not scope.** Say so inside the skill: the examples tune the
-  *moves and the voice* — they are **not** the menu of allowed inputs. Put the abstract
-  procedure *above* the examples, label each one "one instance," and instruct the agent to
-  re-run from scratch and never default to an example's domain.
-- **Strip the one-off residue.** Names, paths, numbers, and product copy from the source
-  thread come out unless the skill is explicitly project-scoped.
-- **Guard the skill's own failure mode.** Name the worst way *this* skill fails, then build
-  the defense into the skill itself (the way a structural-analogy skill's "structural, not
-  surface" guard is pointed back at the skill's own analogies).
-
-## Skill Shape
-
-First decide the **archetype** — it changes the shape.
-
-### Procedure / workflow skills
-
-For skills that *do a task* (research, review, memory capture, migration):
+### Procedure / Workflow Skill
 
 ```text
 ---
-name: <skill-name>
-description: <trigger-oriented description>
+name: <kebab-case-matching-folder>
+description: <~220-380 chars; third-person imperative; user intent + triggers>
+compatibility: <optional; only if external binaries/OS are required>
 ---
 
 # <Title>
+<1 short paragraph: job definition & core invariant.>
 
-<One paragraph job definition.>
-
-## Activation
-## When NOT to fire        # runtime escape hatch: shapes this skill should decline + what to do instead
-## Preflight
-## Workflow
-## Output Format
-## Quality Gate            # a falsifiable self-test, not just a heading (see below)
-## What Not To Do
+## When to use / decline         # escape hatch + sibling handoffs
+## Workflow                      # match specificity to fragility; clear defaults
+## Output & artifacts            # concrete template + shared repo homes touched
+## Gotchas                       # top 3-5 real footguns + WHY they bite
+## Quality Gate                  # falsifiable pass test + redo trigger
 ```
 
-### Thinking-mode / voice skills
-
-For skills that install a *way of reasoning or a conversational texture*. Here the **feel
-is the spec** — numbered steps alone cannot capture it:
+### Thinking-Mode / Voice Skill
 
 ```text
 ---
-name: <skill-name>
-description: <trigger-oriented description>
+name: <kebab-case-matching-folder>
+description: <~220-380 chars; third-person imperative; user intent + triggers>
 ---
 
 # <Title>
+<1-2 short paragraphs: the cognitive lens and what it produces.>
 
-<One paragraph: what the mode is and what it produces.>
-
-## The feel — this IS the spec   # behavioral/voice rules: how it talks, what it never does
-## When to proc / When NOT to proc
-## The loop                       # the moves, as a palette, not a forced march
-## Worked instances               # TWO+ maximally-different, labeled as instances
-## Guardrails                     # including the skill guarding its own failure mode
-## Quality gate                   # falsifiable: what a good run produced, else redo
-## The lineage — hidden bones     # provenance/rigor the agent uses but NEVER recites at runtime
+## The Feel (This IS the Spec)   # voice, cadence, character, behavioral texture
+## When to proc / decline        # runtime escape hatch + sibling boundaries
+## The Moves                     # palette of moves, not a forced march
+## Worked Instances              # 2+ maximally-different cases (calibration, not scope)
+## Gotchas                       # skill's own worst failure modes + defenses
+## Quality Gate                  # falsifiable: produced X, else redo
+## Lineage (Hidden Bones)        # depth for the agent; never recited at runtime
 ```
 
-Add or drop sections only for operational clarity. Two rules apply to **both** archetypes:
+## Avoiding Overfit & Grounding Scripts
 
-- **Falsifiable Quality Gate.** A gate is a test, not a heading: *"a run is good only if it
-  produced X; a run that produced Y without X failed — redo."* Always write the redo trigger.
-- **Guard the skill's own failure mode.** Name this skill's worst way to fail, then build
-  the defense into the skill itself.
+- **Triangulate with 2+ distant instances:** One worked example teaches memorization; two cases that differ in *both subject and frame* force generalization from the delta. Strip one-off repo names, personal paths, and private metrics unless the skill is explicitly project-scoped.
+- **Ground bundled scripts (`scripts/`):** When transcripts show agents repeatedly writing the same helper logic, bundle a tested, non-interactive script (zero TTY prompts, concise `--help`, JSON stdout vs. stderr diagnostics, bounded output or `--output` flag, meaningful exit codes, idempotency). Document its **exact return schema, edge limits, and required next action** in `SKILL.md` so the agent knows what to do with what the script returns.
+- **Declare network egress plainly:** If a skill instructs the agent to fetch URLs, call external APIs, or query live web/X/MCP sources, state that outbound access explicitly in `SKILL.md` before first publish so security audits and users face zero surprises.
 
-## Placement Rules
+## The Four Distillation Gates (Before Committing)
 
-Choose the narrowest natural home:
+1. **The Subtraction Gate (Zero-Delta Cut):** Read every paragraph and ask: *"Would a 2026 frontier model already get this right without being told?"* Delete textbook glossaries, generic engineering advice, and duplicated rules. Every remaining line must measurably steer behavior.
+2. **Sibling Trigger-Collision Diff:** Check the new `description` against sibling skills in the same plugin. Resolve overlapping trigger phrases and verify near-miss boundaries (queries that share keywords but belong to a sibling).
+3. **Adversarial Loophole Dry-Run (TDD Pressure Check):** Test the draft mentally — or via a cold subagent when available — against a realistic pressure prompt: *"How could a hurried agent obey every literal word of this skill and still ship mediocre work?"* Patch the loophole before finalizing. For high-stakes skills, track trigger precision/recall on realistic positive + near-miss negative prompts and compare outputs against a baseline or previous snapshot.
+4. **Repo & Spec Validation:** Update affected plugin READMEs, `WORKFLOWS.md`, and manifests when wiring into a pack. Run `git diff --check`, repo validators (e.g., `scripts/check-versions.py`), and `agy plugin validate` when installed. Leave unrelated dirty files untouched.
 
-- Workbench: meta-agent workflows, research, memory, prompt translation, skill lifecycle, toolkit operations, reasoning/thinking modes.
-- Videos: storyboard, product-launch, AI-video handoff, batching, motion preproduction.
-- Hats: reusable operating modes like overseer, birdwatch, autoreview, closeout.
-- Extra: small personal workflows that do not belong in a larger vertical.
-- Project-scoped skills: workflows that depend on one repo's domain or structure (`.agents/skills/`).
+## Updating & Pruning Existing Skills
 
-If the user says a plugin destination, use it.
+When elevating an existing skill:
 
-## Implementation Workflow
+- **Preserve the overarching mission and voice** — never sterilize a skill's living character while trimming bloat.
+- **Prune sediment ("kill no-ops")** — actively delete legacy scaffolding that older models needed and modern models handle natively.
+- **Capture real failure traces** — fold recurring user corrections into `## Gotchas` rather than appending one-off patches to the workflow.
 
-1. Inspect existing plugin or skill folder conventions.
-2. Draft the skill around triggers, boundaries, workflow, outputs, and failure modes. Keep `SKILL.md` frontmatter compliant with the Agent Skills standard (`name` matching folder, `description` <= 1,024 chars, optional `compatibility`) and keep the Markdown body under `24,000` bytes (Antigravity's preloaded body cap — split large tables/examples into `references/`).
-3. Create the folder and `SKILL.md` with the host's file-editing tool.
-4. Update local README/catalog/manifest files when the repo uses them.
-5. Validate with `git diff --check`, repo validators (e.g. `scripts/check-versions.py`), and `agy plugin validate` when available.
-6. Leave unrelated dirty files alone.
-7. Report created paths and what remains for plugin refresh/install.
+## Gotchas
 
-## Update Existing Skills
+- **Synthetic skill inflation:** Drafting a skill without observing real failures produces polished platitudes that add token overhead and hurt pass rates. Always mine real transcripts, corrections, or failure modes first.
+- **Reference explosion:** Splitting rules across 10–30 tiny `references/` files causes low-effort runs to skip them and high-effort runs to time out crawling them. Keep core footguns inline and cap gated references to 1–3 files.
+- **Template rigidity:** Forcing a numbered workflow template onto a thinking-mode skill destroys the exact conversational chemistry it exists to create.
+- **Stale personal residue:** Private paths, company names, or personal stats accidentally copied from the origin chat poison public skills and anchor future runs wrongly.
 
-When improving an existing skill:
+## Quality Gate
 
-- keep the current skill's purpose intact
-- add generalized rules, not one-off examples as mandates
-- preserve companion-tool requirements
-- avoid bloating the skill with every past conversation detail
-- place very specific provider notes in a separate skill if they are not central
+A distilled skill passes only if:
 
-## Output Format
+1. Its `description` is `~220–380` chars (strictly `<= 1,024`), third-person imperative, and collision-free against sibling skills.
+2. Every section survived the Subtraction Gate (no textbook filler, no 3× repeated rules, body comfortably under `18 KB` / `24,000`-byte hard limit).
+3. Top failure traps are inlined in `## Gotchas`, any `references/` files are shallow and explicitly gated, and any outbound network calls or script return contracts are explicitly stated.
+4. Its own Quality Gate is falsifiable with a redo trigger, and validation commands (`check-versions.py`, `agy plugin validate`, `git diff --check`) pass cleanly.
 
-When discussing before editing:
-
-```text
-Proposed skills:
-- <name>: <purpose>
-
-Questions before writing:
-- <question>
-```
-
-When implementing:
-
-```text
-Created:
-- <path>
-
-Validation:
-- <command>: <result>
-
-Notes:
-- <anything not refreshed or intentionally untouched>
-```
-
-## What Not To Do
-
-- Do not create a skill if the user only asked for a one-time answer.
-- Do not overfit a skill to the exact artifacts from one thread.
-- Do not ship a skill with a single worked example — use two or more that differ in subject and frame.
-- Do not force the procedure template onto a thinking-mode skill — capture its voice and feel instead.
-- Do not let the agent recite a skill's "hidden bones" (provenance/scaffolding) to the user at runtime.
-- Do not leave the Quality Gate as a vague heading — make it a falsifiable test with a redo trigger.
-- Do not skip preflight when the target host or package is unclear.
-- Do not edit memory files unless the user explicitly asks to update memory.
-- Do not use destructive git commands.
-- Do not touch unrelated dirty files.
+If a cold reader cannot spot what this skill changes over zero-shot prompting within 15 seconds, prune and sharpen before shipping.

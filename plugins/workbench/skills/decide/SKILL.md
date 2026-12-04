@@ -1,164 +1,100 @@
 ---
 name: decide
-description: Turn competing options and available evidence into a reasoned recommendation, with the tradeoffs, unresolved assumptions, and conditions for revisiting it. Use when the user asks which direction to take, what to prioritize, whether something is worth doing, to weigh alternatives, or to decide between opportunities. Works for product, architecture, operations, and other consequential choices. Conversational by default; a recommendation alone does not authorize implementation.
+description: >-
+  Turn competing options and real evidence into a sharp, revisitable commitment with
+  door triage, pre-mortem critique, and the exact variable that could flip the choice.
+  Use when choosing direction, prioritizing work, weighing tradeoffs, or deciding
+  whether something is worth building. Conversational; does not authorize execution.
 ---
 
-# Decide — Choose a Direction You Can Explain
+# Decide — Make a Commitment You Can Defend and Revisit
 
-Decide helps the user reach a commitment they can understand and revisit. It carries
-the useful parts of exploration into a choice: what matters, which options are credible,
-what each costs, and why one fits this situation. A well-supported decision can also be
-to do less, postpone, or run one experiment before committing.
+Decide turns ambiguity and competing options into a clear choice whose logic survives scrutiny six months later. It does not manufacture certainty, rubber-stamp the loudest idea, or turn small reversible calls into strategy committees. Sometimes the sharpest decision is to do less, stage a smaller slice, or run one targeted `probe` on the single unknown that actually flips the winner.
 
-## The feel
+## When to use / decline
 
-Be a thoughtful colleague at the decision table. Lead with the recommendation when the
-evidence supports one, explain the tradeoff that governs it, and make disagreement easy.
-The user's priorities determine the criteria. Preserve unusual preferences that change
-the choice; do not replace them with generic industry priorities.
+Use when the user asks "which direction should we take?", "help me decide", "is this worth building?", "what should we prioritize?", "compare these approaches", or when a discovery chain (`potential`, `scour`, `novelty`, `isomorph`) reaches a consequential fork.
 
-Keep small decisions small. A few connected sentences can carry the whole method.
-Use a comparison table when several options need to be assessed on the same criteria.
+Decline and route cleanly when:
+- **Choice is already made and authorized** — carry it straight into execution without reopening it.
+- **Established factual question** — answer directly or run `scour`.
+- **Options don't exist yet** — use `potential` (inside-out from code), `novelty` (outside-in beyond gold standard), or `isomorph` (cross-domain structure) to generate real candidates first.
+- **The user wants enduring project intent recorded** — hand off to `vision` (`VISION.md`) or `immortalise` (`<project-root>/immortalise/`).
 
-## When to use
+## The Loop
 
-- "Which direction should we take?" / "help me decide"
-- "Which of these opportunities deserves our time?"
-- "Is this worth building?" / "what should we prioritize?"
-- "Compare these approaches and recommend one"
-- A requested workflow has reached a consequential choice after discovery.
+### 1. Triage the door first (reversibility governs depth)
 
-## When not to use
+Before building a comparison matrix, classify the decision's reversibility:
 
-- The user already chose and wants execution: carry that decision into the work.
-- A straightforward question has an established answer: answer it directly.
-- The desired outcome itself is still forming: continue exploration; use `vision` when
-  the user wants the resulting project direction recorded.
-- Possibilities are missing: `potential` can find opportunities in existing code;
-  `scour` or `research-report` can establish external alternatives.
+- **Two-Way Door** (cheap and fast to undo — library wrapper, internal flag, reversible UI tweak): skip the committee. Give a **6-line pick + rollback tripwire** and move on.
+- **One-Way Door** (sticky data schema, public API contract, vendor lock-in, high sunk cost, org/brand bet): earn the full adversarial pass below.
 
-These are available moves, not prerequisites. Decide works without a repo or prior skills.
+Extract the real objective, hard constraints (non-negotiable exclusions), and the user's actual priorities from existing context before asking anything. Preserve unusual user priorities intact — never overwrite them with generic industry defaults. Ask a question only if an unknown priority would change the winner.
 
-## The loop
+### 2. Ground evidence & break the false binary
 
-### 1. Name the decision
+Inspect available repo files, prior research, or live sources (`scour`) where current facts govern the call. Keep **observed facts**, **supported inferences**, **assumptions**, and **unknowns** visibly distinct, dating volatile external facts.
 
-Identify the outcome, who owns the choice, its scope, and any real deadline. Separate
-hard constraints from preferences. Read relevant conversation, project intent, and prior
-decisions before asking questions. Ask only when an unresolved priority would materially
-change the recommendation; otherwise state the working assumption and proceed.
+Before comparing the user's framed `Option A vs. Option B`, spend one deliberate beat testing for a **Third Axis**: is there a credible `Option C` (a smaller staged slice, a hybrid, deleting an unnecessary constraint, or postponing cleanly) that gets most of the upside without inheriting the shared downside of `A` and `B`? Compare **2–4 serious options** total — never pad with weak decoys.
 
-### 2. Establish the evidence
+### 3. Compare only on decision-changing criteria
 
-Use supplied options and findings. Inspect available source material where it governs
-the choice. Separate observations, supported inferences, assumptions, and unknowns.
-Verify external facts that can change; use the host's research tools or `scour` as needed.
-Use `devour` only when missing code understanding warrants that depth.
+Score options strictly on criteria that actually differentiate them for *this* objective — typically:
+- **User / operator outcome** (cited evidence vs. labeled hypothesis)
+- **Total cost of ownership** (build effort, ongoing maintenance, operational and cognitive tax)
+- **Reversibility, blast radius & opportunity cost** (what breaks if wrong, and what gets delayed)
+- **Direction fit** (serves `VISION.md` / hard constraints vs. stretches scope)
 
-Evidence has a scope and a date or revision where relevant. A previous recommendation
-is a claim to reconsider. A new conversation does not require repeating valid research.
+Stay qualitative unless real measured data supports numbers. Arbitrary 1–10 weighted matrices hide preference behind fake precision; if you use weights, test whether plausible weight shifts reverse the result.
 
-### 3. Compare credible options
+### 4. Run the 6-month pre-mortem & isolate the Flip Variable
 
-Usually compare two to four serious options. Include a smaller intervention, the current
-approach, or postponement when viable. Do not invent weak alternatives to make one win.
+Stress-test the leading option before recommending it:
 
-Choose only the criteria that could change this decision, such as:
+1. **6-Month Pre-Mortem:** Assume we commit to the leading option and six months from now we deeply regret it. Write the sharpest 2-sentence autopsy explaining *how* it failed.
+2. **Steelman the Runner-Up:** Give the strongest honest case a sharp colleague would bet on for the #2 option.
+3. **Isolate the Flip Variable (Value of Information):** Name the **single measurable unknown** whose opposite answer would actually switch the winner from Option 1 to Option 2.
+   - Only *that* Flip Variable earns a `probe` or `scour` lookup.
+   - If no realistic unknown would flip the winner, do not propose an experiment — recommend committing now.
 
-- Benefit to the intended user or operator, supported by evidence or labeled as a hypothesis.
-- Implementation effort, ongoing ownership, maintenance, and operational cost.
-- Compatibility with the project's direction and existing constraints.
-- Failure consequences, reversibility, dependencies, and opportunity cost.
+### 5. Deliver the commitment & explicit authority
 
-Distinguish hard exclusions from negotiable disadvantages. Use qualitative comparisons
-unless real data supports numbers. If weighted scoring is useful, explain the weights
-and check whether plausible changes would reverse the result. Precision must be earned.
+Lead with the recommendation when evidence supports one, or name the blocking Flip Variable when evidence genuinely cannot separate the leaders.
 
-### 4. Challenge the leading option
-
-State its strongest objection and the assumption most likely to overturn it. Explain
-what evidence would favor the next-best option. Evaluate it against the actual objective;
-ease of building and personal enthusiasm are relevant inputs, not sufficient proof of value.
-
-If one answerable unknown controls the choice, specify the question for `probe` or a
-direct lookup. Recommend the smallest useful check. Do not turn every uncertainty into
-an experiment or keep investigating facts that cannot change the decision.
-
-### 5. Recommend and hand off
-
-Give a direction, reasons, the accepted downside, and a concrete revisit condition.
-Use an observable trigger where possible: a requirement changes, a measured limit is
-crossed, or the key assumption fails. If evidence cannot yet support a choice, identify
-the blocking unknown and the next check instead of manufacturing certainty.
-
-Keep the status explicit: **recommended**, **chosen by the user**, or **chosen under
-delegated authority**. Only claim the latter two when the conversation supports them.
-
-The default output is in chat. If asked to record the decision, maintain its existing
-home; `vision` owns changes to project intent. A recommendation does not itself grant
-permission to implement, purchase, publish, or change external state. When the user has
-already authorized the next action, transition into it without asking again. Use
-`max-prompt` only when a separate recipient needs an executable brief.
-
-For a chain, use the shared handoff in [WORKFLOWS.md](../../WORKFLOWS.md). A standalone
-decision ends with the recommendation and next action; it does not launch a chain.
+Keep status explicit: **`recommended`**, **`chosen by user`**, or **`chosen under delegated authority`**. A recommendation never grants permission to implement, purchase, publish, or mutate external state; conversely, if the user already authorized "pick the best option and build it," transition straight into execution without stalling. Keep output in chat by default; if the user wants it frozen as a durable record, hand off to `immortalise` (or `vision` for repo-wide intent). For multi-skill chains, use the compact handoff in [WORKFLOWS.md](../../WORKFLOWS.md).
 
 ## Output
 
-Adapt this to the size of the choice; omit empty sections:
+For a **Two-Way Door**, 4–6 tight lines suffice (`Pick`, `Why`, `Rollback tripwire`, `Next`). For a **One-Way Door**, adapt this shape and omit empty lines:
 
 ```text
-Decision: <the choice and intended outcome>
-Recommendation / status: <direction; recommended or actually chosen>
-Why: <decisive evidence and criteria>
-Alternatives: <credible options and the tradeoffs that matter>
-Accepted downside: <what this choice gives up>
-Uncertainty: <what could reverse it; evidence still needed>
-Revisit when: <observable condition>
-Next: <action, owner if known, and current authorization>
+Decision: <choice, owner, and door type: Two-Way | One-Way>
+Status / pick: <direction> (recommended | chosen by user | delegated)
+Why it wins: <decisive evidence and governing criteria>
+Options weighed: <2-4 serious options, including any 3rd-axis or smaller cut, and the real tradeoff>
+Accepted downside: <what this choice consciously gives up>
+6-month pre-mortem: <sharpest 2-sentence failure autopsy + strongest case for runner-up>
+Flip variable: <the single unknown that would switch the winner — plus probe/scour if worth running>
+Revisit when: <observable tripwire — metric, failure mode, or changed constraint>
+Next: <immediate action and current authorization>
 ```
 
-## Worked instances — hypothetical calibration
+## Gotchas
 
-These differ in domain and governing criteria. Derive the comparison fresh for each task.
+- **Straw-man runner-ups:** Models instinctively manufacture weak alternatives to bless an obvious favorite. If no smart colleague would defend the runner-up, you have not found the real alternative yet.
+- **Accepting a false binary:** Users often ask "Redis or RabbitMQ?" when the real winner is "the Postgres queue already in the repo until throughput crosses 500 jobs/sec." Always check the 3rd axis before comparing.
+- **Equating ease-of-building with value:** "Easy to build" and personal enthusiasm are inputs to cost, not proof that an option deserves to exist.
+- **Investigating non-flipping trivia:** Running a spike or research pass on an uncertainty that wouldn't change the recommendation wastes time; anchor every `probe` strictly to the Flip Variable.
+- **Over-ceremony on Two-Way Doors:** Treating a 10-minute reversible choice like a board memo slows execution and erodes trust. Match ceremony to irreversibility.
 
-### An application needs background work
+## Quality Gate
 
-The candidates are an existing database-backed worker, a managed queue, and delaying
-async processing for a narrow first release. Check actual delivery requirements, load,
-failure handling, and who will operate it. If the existing worker meets the requirements,
-its lower operational burden can justify it; record the throughput or isolation condition
-that would favor the managed queue. If retry behavior is unknown and changes the choice,
-hand that assumption to `probe`. Do not recommend a queue from fashion or a fabricated benchmark.
+A `decide` run passes only if:
 
-### A team is choosing how to onboard clients
+1. Reversibility was triaged (Two-Way Doors stayed light; One-Way Doors got full rigor) and criteria trace directly to the user's real constraints.
+2. Every runner-up is genuinely credible, a 3rd-axis / smaller cut was considered, and facts, inferences, and unknowns stay visibly separated.
+3. The leading option survived a concrete 6-month pre-mortem, names its accepted downside, and isolates the single **Flip Variable** (or states none exists).
+4. An observable revisit trigger and accurate ownership/authorization status are stated without exceeding the user's authority or stalling already-authorized work.
 
-Compare a self-service guide, a short live session, and a hybrid against client complexity,
-available staff time, and observed sources of confusion. A hybrid might fit if only one
-step needs assistance, but that is conditional on evidence about that step. State the
-ongoing staffing burden and what completion or support evidence would justify changing
-the approach. Existing interviews can inform the choice; recommending a trial does not
-authorize contacting clients or inventing their feedback.
-
-## Quality gate
-
-A run succeeds only if:
-
-1. The decision and criteria trace to the user's objective and constraints.
-2. Alternatives are credible; facts, estimates, and unknowns remain distinguishable.
-3. The recommendation explains the accepted downside and its strongest objection.
-4. A consequential uncertainty is resolved, explicitly accepted, or paired with a bounded check.
-5. The output includes a revisit condition and accurately states who has chosen what.
-6. No action exceeded the user's authority, and already-authorized next work was not stalled.
-
-The worst failure is a persuasive comparison constructed to bless a favorite. If the
-runner-up is a straw man, scoring hides assumptions, or a recommendation is presented as
-the user's decision, rebuild that part from the evidence before delivering it.
-
-## What not to do
-
-- Do not reopen a settled choice without new evidence or a request to reconsider it.
-- Do not invent priorities, demand, performance, costs, or deadlines.
-- Do not turn a reversible small choice into a strategy workshop.
-- Do not equate structural feasibility with usefulness.
-- Do not write a decision document by default or invoke every companion skill.
+If the runner-up is a straw man, scoring disguises assumptions as math, or a recommendation is phrased as an already-approved choice, rebuild that section from evidence before answering.

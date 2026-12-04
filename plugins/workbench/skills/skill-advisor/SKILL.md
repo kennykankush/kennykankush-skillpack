@@ -1,143 +1,93 @@
 ---
 name: skill-advisor
-description: Recommend which of the user's ALREADY-INSTALLED skills best fits a task or query. Use when the user asks "what skill should I use for X", "which of my skills fits this", "do I have a skill for Y", "what's at my disposal for Z", "recommend a skill from my toolkit", or when you need to pick the right skill from their available toolkit before starting work. This skill is read-only — it advises, it does not install. For installing new skills, use the separate skill-management workflow available in the current agent environment.
+description: >-
+  Recommend the smallest high-ROI set of ALREADY-INSTALLED skills (1 Spine + up to 2
+  Leaves, max 3 total) from the user's live toolkit for a task, flagging overlaps,
+  runtime availability, and gaps. Read-only; never installs. Use on "what skill should
+  I use", "which of my skills fits", or "what's in my toolkit for X".
 ---
 
-# Skill Advisor — Recommend from the User's Installed Toolkit
+# Skill Advisor — Pick the Sharpest Stack From Your Installed Toolkit
 
-Your job is to help the user pick the right skill from what's **already installed**. You don't install anything. You don't do web research. You read their local skill index and match it to the task at hand.
+Recommend the smallest, non-conflicting skill combination from what is **already installed** locally. Never install skills, never search the web, and never recommend from memory — the toolkit shifts constantly.
 
-This skill activates on queries like:
-- "What skill do I have for X?"
-- "Which of my skills should I use here?"
-- "Recommend from my toolkit"
-- "Do I have something for Y?"
-- "What's at my disposal for Z?"
+> **Why fewer beats more:** Empirical skill evaluations show 2–3 focused, complementary skills outperform stacking 4+ overlapping skills, which add context overhead and conflicting rules. Always compose **1 Primary Spine** (owns the loop) + up to **2 Targeted Leaves** (max 3 skills total), and explicitly name overlapping skills to **skip**.
 
-## How to answer
+## When to use / decline
 
-### Step 1 — Understand the task
-Identify the domain and specifics. Examples:
-- "build a landing page" → frontend design + motion + polish
-- "make an iOS animation" → iOS + animation
-- "review this component" → critique/audit flavor
-- "set up a Neon database" → backend/data
+Use when the user asks "what skill do I have for X?", "which of my skills fits this?", "recommend from my toolkit", or before starting a multi-stage task where choosing the right skill saves time.
 
-### Step 2 — Read the index
-Always start by reading `~/.agents/CATEGORIES.md` — it's the canonical categorized view of every installed skill, regenerated automatically after changes.
+Decline installing/discovering new external skills — flag the thin category clearly and hand off to `skill-manager`.
 
-If `CATEGORIES.md` doesn't exist or is stale, fall back to reading the relevant local registries for the current agent environment:
-- `~/.agents/skills/` and `~/.agents/.skill-lock.json` (shared `.agents` standard / `npx skills`)
-- `~/.gemini/config/plugins/*/skills/`, `~/.gemini/config/plugins.json`, and `~/.gemini/config/skills.json` (Antigravity `agy` plugins & declared skill paths)
-- `~/.gemini/skills/` (Gemini CLI symlinks)
-- `~/.codex/plugins/cache/` and `~/.codex/skills/` (Codex plugin cache & skills)
-- `~/.claude/plugins/installed_plugins.json` + plugin caches (Claude Code plugins)
-- `~/.claude/skills/` (standalone / skillfish-managed)
+## Workflow
 
-### Step 3 — Match skills to the task
-Go through each relevant category in `CATEGORIES.md`. For each candidate skill, ask:
-- Does its description trigger on THIS task?
-- Is it a good fit or just tangentially related?
-- How does it stack against similar skills in the same category?
+1. **Read the live index first:** Open `~/.agents/CATEGORIES.md` (the canonical categorized inventory). If missing or clearly stale, inspect the live local registries for installed skills:
+   - `~/.agents/skills/` and `~/.agents/.skill-lock.json` (`.agents` universal)
+   - `~/.gemini/config/plugins/*/skills/`, `plugins.json`, and `skills.json` (Antigravity `agy`)
+   - `~/.gemini/skills/` (Gemini CLI)
+   - `~/.codex/plugins/cache/` and `~/.codex/skills/` (Codex)
+   - `~/.claude/plugins/installed_plugins.json` + `~/.claude/skills/` (Claude Code)
+2. **Verify active-runtime availability & project scope:** Check whether each candidate is actually reachable in the *current* harness (Antigravity, Claude Code, Codex, etc.) vs. installed only in another host. Never recommend a project-scoped skill when working outside its repo.
+3. **Compose 1 Spine + <= 2 Leaves (max 3 total):**
+   - **Primary Spine:** The single orchestrator or core workflow skill that owns the loop.
+   - **Targeted Leaves (0–2):** Specialist skills that plug cleanly into a specific phase (icons, motion, DB, accessibility, verification).
+   - **Skip / Overlap:** Name installed look-alike skills the user should *not* stack alongside the Spine so they don't fight each other.
+4. **Format invocation syntax for the active host:** Use `/<skill>` in Antigravity / `.agents`, `plugin:skill` in Claude Code, or `$plugin:skill` in Codex.
+5. **Flag genuine gaps:** If the installed toolkit is thin for the request, state that plainly and suggest asking `skill-manager` to discover/install options.
 
-### Step 4 — Rank and recommend
-Give a ranked list (2-5 skills max — more is noise). For each:
-- Invocation name for the active runtime (e.g. `plugin:skill` in Claude Code, `$plugin:skill` in Codex, or `/<skill-name>` in Antigravity / `.agents`)
-- One-line reason it fits
-- When in the workflow to use it (pre-work, build, polish, review)
+## Output Format
 
-### Step 5 — Flag gaps
-If the user's request reveals a category where their toolkit is THIN (e.g., they ask for Android UX and only have iOS skills), say so:
+Keep it tight — zero preamble, zero emojis:
 
-> "For Android specifically, you currently have `ui-design:mobile-android-design` but not much else. Consider asking `skill-manager` to discover more Android-focused skills."
+```text
+Toolkit pick for <task>:
 
-This is how `skill-advisor` hands off to `skill-manager` naturally.
+Primary spine:
+- `<invocation>` [live here | <other-host>-only] — <one-line fit>
 
-## Response format
+Targeted leaves (load only at their phase):
+- `<invocation>` — <phase>: <one-line fit>
+- `<invocation>` — <phase>: <one-line fit>
 
-Use this structure:
+Skip / avoid stacking:
+- `<skill>` — overlaps with `<spine>` (stacking causes conflicting rules)
 
-```
-📚 For <task description>, from your installed toolkit:
+Sequence:
+1. <Spine> -> 2. <Leaf at phase> -> 3. <Verification leaf>
 
-🥇 **<full:skill-name>** — <one-line reason>
-    <when to use: pre-work | during build | polish | review>
-
-🥈 **<full:skill-name>** — <one-line reason>
-    <when>
-
-🥉 **<full:skill-name>** — <one-line reason>
-    <when>
-
-Optional: also consider **<name>** for <specific sub-aspect>.
-
-Workflow suggestion:
-  1. Start with X to plan/scaffold
-  2. Use Y during build
-  3. Apply Z before shipping
-
-Gap: <if any category is thin, mention it here; suggest skill-manager>
+Toolkit gap: <none | thin on X — ask `skill-manager` to discover options>
 ```
 
-Keep it tight. No preamble. No "I'll help you with that" fluff.
+### Calibration Example
 
-## What NOT to do
+**User:** "Which of my skills should I use for a new SaaS landing page?"
 
-- **Don't install anything.** If the user needs a new skill, say "ask skill-manager to discover/install X."
-- **Don't do web research.** Local data only.
-- **Don't recommend project-scoped skills when the user is in a different project.** Respect scope.
-- **Don't recommend skills the user doesn't have.** Only recommend from CATEGORIES.md.
-- **Don't be verbose.** 3 ranked recommendations beat 10 loose mentions.
+```text
+Toolkit pick for a new SaaS landing page:
 
-## Toolkit grounding
+Primary spine:
+- `/frontend` (`workbench:frontend`) [live here] — owns the full taste -> references -> DESIGN.md (via `impeccable`) -> build -> DOM + screenshot critique loop
 
-The toolkit changes constantly — skills get installed, removed, and migrated across
-mechanisms (plugins, npx skills, skillfish, hand-authored). `CATEGORIES.md` and the live
-registries are the **only** source of truth. Never recommend from a remembered or assumed
-inventory; what was installed last month may be gone, and what's installed now may not be
-in any prior snapshot.
+Targeted leaves (load only at their phase):
+- `/better-icons` — asset phase: fetches real SVG icons instead of hand-drawn placeholders
+- `/motion-director` — final layer: picks motion concept and stack once static layout is approved
 
-Project-scoped skills exist in some repos. Only recommend those inside their own
-project — respect scope.
+Skip / avoid stacking:
+- Standalone `impeccable`, `high-end-visual-design`, or `redesign-existing-projects` upfront — `workbench:frontend` already orchestrates `impeccable` internally so stacking them causes conflicting directions
 
-## Example exchanges
+Sequence:
+1. `/frontend` (study product + real references + DESIGN.md) -> 2. `/better-icons` during build -> 3. `/motion-director` after static approval
 
-**User:** "Which of my skills should I use for a landing page?"
-
-**Response:**
-```
-📚 For a landing page, from your installed toolkit:
-
-🥇 **impeccable:shape** — plan the UX/UI before coding (discovery interview → design brief)
-    When: before you write any code
-
-🥈 **ui-design:visual-design-foundations** — type, color, spacing fundamentals
-    When: during initial design decisions
-
-🥉 **frontend-design:frontend-design** — distinctive production-grade interface implementation
-    When: during build
-
-Also consider: **impeccable:bolder** if the page feels safe/boring, and **impeccable:polish** before shipping.
-
-Workflow suggestion:
-  1. impeccable:shape to plan
-  2. ui-design:visual-design-foundations + frontend-design:frontend-design during build
-  3. impeccable:polish before ship
-
-Gap: none for this task — you're well-covered.
+Toolkit gap: none — frontend, craft, icons, and motion are well-covered.
 ```
 
-**User:** "what do I have for Android?"
+## Gotchas
 
-**Response:**
-```
-📚 For Android UX specifically:
+- **Recommending from memory:** Skills get added, migrated, and removed constantly. Never cite a skill you did not verify in `CATEGORIES.md` or a live registry file during this turn.
+- **Stacking two spines:** Recommending both `workbench:frontend` and three standalone UI frameworks at once creates conflicting rules and burns context. Pick one Spine and explain what to skip.
+- **Cross-host ghost recommendations:** Suggesting a Claude-only plugin skill inside Antigravity without flagging `[Claude-only]` wastes the user's next turn.
+- **Ignoring project scope:** Repo-local `.agents/skills/` only exist inside their own workspace.
 
-🥇 **ui-design:mobile-android-design** — Material Design patterns for Android
+## Quality Gate
 
-That's it for Android-specific skills in your toolkit. You have strong iOS coverage
-(ios-design, ui-design:mobile-ios-design) and cross-platform (ui-design:react-native-design),
-but Android alone is thin.
-
-Gap: If you want more Android depth, ask skill-manager to discover Android-focused skills.
-```
+A recommendation passes only if every named skill was verified live in the user's local index/registries, runtime availability is accurate, recommendations stay to **1 Spine + <= 2 Leaves** (max 3 total) with overlaps noted, and zero installs or web lookups occurred.

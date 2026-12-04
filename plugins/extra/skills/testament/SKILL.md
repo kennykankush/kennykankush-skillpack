@@ -1,321 +1,119 @@
 ---
 name: testament
-description: Reconstruct the evidence-backed totality of what someone did over an era (an internship, a year, a project) AND how they worked while doing it, then write two critic-verified artifacts - a layered testament with receipts, and a review essay that reads the person behind the record. Use when the user asks for a contribution sweep, "what did I actually do", the whole bandwidth of their work, a promo/review/portfolio evidence pack, a self-review, or invokes /testament <subject> [window].
+description: >-
+  Reconstruct the evidence-backed totality of what someone shipped over an era (internship,
+  year, project) AND how they worked, outputting a receipt-verified ledger (CONTRIBUTIONS.md)
+  and a mentor-voice essay (REVIEW.md) verified by a cold critic. Use on /testament,
+  "what did I actually do", or promo/review/portfolio sweeps.
 ---
 
-# Testament - The Contribution Sweep
+# Testament — The Contribution Sweep
 
-Reconstruct everything a person actually did across an era - not the highlight reel, the
-totality - by harvesting every independent evidence layer available, deriving the story
-bottom-up from dated receipts, judging it with tiered attribution honesty, and presenting
-it as one layered book a stranger could verify. The subject's fear is always the same: "I
-think I did a lot but I can't prove it and I've forgotten half of it." Testament answers
-with receipts, not reassurance.
+Reconstruct everything a person actually did across an era — not the highlight reel, the totality — by harvesting every independent evidence layer available, deriving chapters bottom-up from dated receipts, enforcing strict tiered attribution, and shipping two verified documents a hostile reader could audit end to end. The subject's fear is always *"I think I did a lot, but I can't prove it and I've forgotten half of it."* Testament answers with receipts, never reassurance.
 
-## Activation
+## When to use / decline
 
-- `/testament <subject> [window]` - e.g. `/testament fantopy internship`, `/testament 2026`,
-  `/testament the orchestrator project`
-- "what did I actually do", "contribution sweep", "totality of my work", "no stones unturned"
-- end-of-internship / end-of-job / end-of-year inventories, promo packets, performance
-  self-reviews, freelancer case-study evidence packs
+Use on `/testament <subject> [window]`, "what did I actually do", "contribution sweep", "totality of my work", end-of-internship/year inventories, promo packets, self-reviews, or portfolio evidence packs.
 
-## When NOT to fire
-
-- Single-fact lookups ("what PRs did I merge last week?") - just answer them.
-- Resume writing with no evidence base - testament derives words FROM receipts; it never
-  drafts claims first and hunts justification later.
-- Judging a third party who cannot open their evidence layers to you.
-- Only ONE evidence layer exists: say so, offer a "thin testament" explicitly labeled
-  single-source (no cross-verification), or decline. Never pad thin evidence with prose.
+Decline or downgrade explicitly when:
+- **Single-fact lookup** (*"what PRs did I merge last week?"*) — just answer it.
+- **Resume writing with no evidence base** — testament derives words *from* receipts, never claims first and justification later.
+- **Only one evidence layer exists** — disclose plainly and offer an explicitly labeled single-source thin testament (zero cross-verification) or decline. Never pad thin evidence with prose.
+- **Third party who cannot open their evidence layers.**
 
 ## Preflight
 
-1. **Subject + window**: whose work, which era. The window filters every source.
-2. **Identity map**: all handles/accounts the subject worked under - personal handles,
-   shared/automation accounts, bot identities their systems operate. Name teammates who
-   must NEVER be absorbed. This map is load-bearing for the attribution tiers.
-3. **Audience**: private totality vs job-hunting vs promo review - decides whether the
-   presentation includes the words layer (Layer 4) and how hedged tier-2 language must be.
-4. **Output home**: default `testament/<subject-slug>/` in the working directory unless the
-   user names a destination (a jobber/portfolio system, a war room). Confirm only if truly
-   ambiguous.
+Establish before harvesting:
+1. **Subject + window:** Whose work and exact date range (filters every source).
+2. **Identity map:** All personal handles, shared/automation accounts, bot identities operated by the subject, and teammates who must **never** be absorbed. Load-bearing for attribution tiers.
+3. **Audience:** Private totality vs. job-hunt vs. promo review (decides whether Layer 4 copy-paste claim lines are included and how tightly Tier-2 claims are hedged).
+4. **Output home:** Default `testament/<subject-slug>/` in working directory unless user names a destination.
 
-## Phase 1 - HARVEST (scavenge the receipts)
+## Phase 1 — HARVEST (Scavenge Every Independent Layer)
 
-**The source census comes first.** Enumerate every independent evidence layer that exists
-in this environment for this subject. Generic taxonomy to probe:
+### Census by artifact type, never by name match
+Filtering files with a project-name keyword (`grep "acme|widget"`) silently drops every body of work filed under another label — especially non-code work (media, video, design, marketing, research, tooling). Walk directories and vaults by **artifact type** first, inspect what exists, and only then filter to subject + window. If an entire category comes back empty, treat that as a red flag to re-census, not proof of absence.
 
-- **Version-control narrative**: PRs, issues, commits, discussion comments, inline review
-  comments, per-item file/stat enrichment (`gh` exports, git logs across all relevant repos)
-- **Session diaries**: AI-pair memory systems, work journals, standup logs
-- **Day-trails / calendars**: dated activity vaults, agendas, event ledgers
-- **Repo knowledge artifacts**: architecture atlases (MAP.md), session reports, docs the
-  subject wrote, test/verification campaign records
-- **Comms**: chat exports, handoff documents, announcements
-- **Media & marketing production**: video projects, storyboards, render pipelines, brand kits,
-  campaign creative, strategy briefs - often OUTSIDE the code repo entirely
-- **Deployed/visual artifacts**: shipped sites, screenshots, design files
-- **Spillover**: tools, skills, or products the era generated that outlived the job
-- **Contemporaneous observation (the character layer)**: AI-pair session memories, work
-  journals, retros, 1:1 notes, chat logs - anything written ABOUT the subject WHILE the work
-  was happening. This is the only source that is testimony rather than inference, and it is
-  the one most often skipped. See the dedicated lane below.
+Probe every available layer (**two independent layers minimum**, strictly read-only toward all sources):
+- **Version control:** PRs, issues, commits, discussion comments, inline review threads, per-item file/stat enrichment, merge lineage (`gh` exports, git logs across all repos).
+- **Contemporaneous observation (the Character Lane — run as its own dedicated tracer):** AI-pair session memories, work journals, retros, 1:1 notes, chat logs written *while* the work happened.
+- **Day-trails / calendars:** Dated vaults, agendas, event ledgers.
+- **Repo knowledge & verification artifacts:** `MAP.md`, `AUDIT.md`, `immortalise/`, `docs/reports/`, test/gauntlet records.
+- **Media, design & comms:** Video projects, storyboards, brand kits, shipped sites, handoffs, announcements.
+- **Spillover:** Reusable tools, skills, or libraries birthed during the era that outlived the job.
 
-**CENSUS BY ARTIFACT TYPE, NEVER BY NAME MATCH.** This is the single most expensive failure this
-skill can make. Filtering sources with a project-name keyword (`grep "acme|widget"`) silently drops
-every body of work filed under a different naming convention - and the work most likely to be
-misnamed is the work furthest from the code (media, brand, marketing, research, tooling). Walk the
-subject's directories and vaults by TYPE and inspect what is actually there; only then filter by
-subject. If a whole category (video/design/marketing/data) has no findings, that is a red flag to
-re-census, not a conclusion. Corroborating signal: ask the subject "what am I missing?" once the
-draft exists - the categories they name back are usually the ones the filter ate.
+**Known local hints (probe, never assume):**
+- `memory-scriber` diaries: `~/.gemini/config/memories/projects/<slug>/memory/`, `~/.claude/projects/<slug>/memory/`, `~/.codex/memories/projects/<slug>/memory/`, `~/.agents/memories/projects/<slug>/memory/` (read `MEMORY.md` first, then read diary files *whole* — character observations scatter through reflective prose).
+- Raw transcripts if needed: Antigravity (`~/.gemini/{antigravity-cli,antigravity,antigravity-ide}/brain/*/.system_generated/logs/transcript.jsonl`), Codex (`~/.codex/sessions/`), Claude (`~/.claude/projects/`).
+- Trail vault: `TRAIL_SCRIBER_OUTPUT_ROOT` or `~/.config/trail-scriber/config.toml`.
+- Repo artifacts: `MAP.md`, `immortalise/`, `docs/immortalisation/`, `docs/reports/`.
 
-**Known home layers (PROBE for existence, never assume):**
+### Parallel tracers & granularity audit
+Fan out **one harvest tracer per source in parallel** (subagents / `run_workflow` where supported; sequential fallback otherwise). If a tracer hits limits or dies mid-harvest, resume from its saved outputs rather than restarting. Each tracer filters strictly to subject + window, attaches dates + source refs to every finding, obeys the identity map, and writes a field report into `contributions-evidence/`.
 
-- memory-scriber diaries:
-  - Antigravity: `~/.gemini/config/memories/projects/<slug>/memory/`
-  - Claude Code: `~/.claude/projects/<slug>/memory/`
-  - Codex: `~/.codex/memories/projects/<slug>/memory/`
-  - Shared `.agents`: `~/.agents/memories/projects/<slug>/memory/`
-  (read each `MEMORY.md` index first)
-- raw session transcripts when needed: Antigravity (`~/.gemini/{antigravity-cli,antigravity,antigravity-ide}/brain/*/.system_generated/logs/transcript.jsonl`), Codex (`~/.codex/sessions/`), Claude (`~/.claude/projects/`)
-- trail vault: resolve via `TRAIL_SCRIBER_OUTPUT_ROOT` or `~/.config/trail-scriber/config.toml` (`days/`, `agendas/`, `domains/`, `event-ledger.md`)
-- GitHub via `gh` (see granularity audit below)
-- repo atlases & immortalised notes: `MAP.md` at repo roots, `immortalise/`, `docs/immortalisation/`, `docs/reports/`
+**Granularity audit:** Export **raw machine-readable receipts** (`receipts/` JSON/CSV) — bodies, comments, review threads, and file stats, not just PR titles — so every count stays recomputable forever. If an API truncates or 502s, chunk by date window with retries and tolerant merge; silent partial coverage is the failure.
 
-These are hints, not the contract: on another machine or subject, harvest whatever the
-census actually finds. **Two independent layers minimum** - one source cannot cross-verify
-itself.
+### The Character Lane (mandatory whenever contemporaneous sources exist)
+Brief a dedicated tracer to read whole contemporaneous diaries/logs and extract with refs:
+- **Recurring traits** (prioritize `3+` observations across different months; single moments are noise).
+- **Taste as specification** (consistent rejections, quality vocabulary, quoted verbatim).
+- **Working method from the inside** (briefing, correcting, verifying, handling wrong outputs).
+- **Verbatim quotes** (~20–25 max, **requiring frustrated/unflattering moments alongside delighted ones** — all-flattery quotes signal a failed sweep).
+- **Evolution** (start-of-era vs. end-of-era delta) + **Honest notes** (thrash, blindspots, mistakes).
 
-**Then fan out: one harvest tracer per source, in parallel** (using whatever concurrency the active host exposes — subagents, `run_workflow` in Antigravity, or sequential passes when single-threaded). Each tracer:
-- filters to the subject + window only
-- extracts DATED events - every finding carries a date and a source ref (chronology is
-  the spine everything else hangs on)
-- writes a standalone report file (these become `contributions-evidence/`)
-- is told the identity map and the honesty rules (no inflation, teammates excluded)
+*(Privacy fence: contemporaneous diaries were written for the subject; output stays local only.)*
 
-**The granularity audit (maximum surface area).** Before trusting any export, ask: which
-layers of this source are NOT yet captured? For VCS that means: bodies AND discussion
-comments AND inline review threads AND per-item file/stat enrichment AND merge lineage -
-not just the PR list. Export the RAW receipts (JSON/data files, not only prose summaries)
-so every number in the final book is independently recomputable forever. If an export
-truncates or a query 502s, chunk by date windows with retries and a tolerant merge -
-silent partial coverage is the failure, not the retry count.
+## Phase 2 — ANALYSIS (Make It Mathematically & Historically True)
 
-**THE CHARACTER LANE (run this as its own tracer, always).** Artifact sources answer *what
-was produced*. They cannot answer *how the person thinks*, and the contributions came out of
-the thinking, so a testament without this layer explains nothing. If any contemporaneous
-source exists, give it a dedicated tracer briefed to extract, with refs:
+1. **Master timeline & bottom-up chapters:** Merge all dated events first. Cut chapters strictly where the *data* shows density and theme shifts — treat any remembered narrative arc as a hypothesis to falsify, presenting parallel tracks as parallel and naming low-density gaps honestly.
+2. **Tiered attribution everywhere:**
+   - **TIER-1 (certain):** Subject's personal handle/hands.
+   - **TIER-2 (likely):** Shared accounts attributed via explicit surface/branch heuristics (state the heuristic, never present as certain).
+   - **SYSTEM OUTPUT:** Produced by automation the subject built (*"a system I built shipped X"*, never *"I shipped X"*).
+   - Teammates' work is excluded or marked context; unattributable release aggregates are counted separately.
+3. **Deterministic Tally Script (zero LLM arithmetic):** Compute **every** Layer 0 and Layer 3 headline count, line delta, cadence, and cross-check (e.g., promote PRs vs. main merges) via a small local script (`receipts/compute_tallies.py` or `jq`) over raw `receipts/` files — never mental LLM addition over hundreds of records.
+4. **Small-things catalog & discretionary pass:** Sweep deliberately for easily forgotten high-impact wins (one-line fixes, root-cause diagnoses, internal tools, docs, workflow inventions). Separately isolate **discretionary effort** (work nobody assigned, easy paths refused, craft above bar), name the **pattern** in it, and pair it with an honest **"this was actually assigned"** counter-list.
+5. **Character synthesis:** Distill the Character Lane into 4–6 named traits, each tied directly to shipped evidence — cut any trait that cannot connect to the record.
 
-- **Recurring traits** - prioritize anything observed 3+ times across different months;
-  recurrence over time is the strongest signal available and single instances are noise.
-- **Taste as a specification** - what the subject consistently rejects, what they reach for,
-  their vocabulary for quality, how a correction is phrased. Their words, quoted.
-- **Working method from the inside** - how they brief, correct, escalate, verify; when they
-  trust versus check; what they do when the work is wrong.
-- **Verbatim quotes** - up to ~25, and REQUIRE the unflattering and frustrated ones
-  alongside the delighted ones. A quote set that only flatters is evidence of a bad sweep.
-- **Evolution** - was the person different at the end than the beginning? Stage it.
-- **Explicit preferences** - any rules they stated about how they want to be worked with,
-  and what those rules reveal.
-- **Honest notes** - frustrations, thrash, blind spots, things they got wrong. A character
-  portrait without these is worthless and the subject will not trust the rest of it.
+## Phase 3 — PRESENTATION (Two Artifacts, Three Non-Bleeding Registers)
 
-Read EVERY file in the source, not only the ones with obvious headers; the observations
-scatter through reflective prose. Note the privacy line: these sources were written for the
-subject, so the harvest is for their eyes and their own artifacts, never published onward
-without them choosing to.
+Ship both documents unless asked otherwise — name files for what they are, never for this skill:
 
-## Phase 2 - ANALYSIS (make it true)
-
-1. **Master timeline first.** Merge all tracers' dated events into one chronology.
-2. **Chapters derive bottom-up.** Cut chapter boundaries where the DATA shows density and
-   theme shifts. Any pre-existing narrative arc (the user's memory, your own sketch) is a
-   hypothesis to test, never a template to fill - state explicitly where it was wrong.
-   Parallel tracks are presented as parallel, not forced into sequence. Name the evidence
-   density per chapter, and name the gaps as gaps.
-3. **Tiered attribution.** Three tiers, applied everywhere: TIER-1 certain (the subject's
-   own handle/hands), TIER-2 likely (shared accounts + surface/branch heuristics - state
-   the method, never present as certain), SYSTEM OUTPUT (things the subject's automation
-   produced - "a system I built shipped X", never "I shipped X"). Teammates' work is
-   excluded or marked as context. Release/aggregate items attributable to no one are
-   counted separately, not claimed.
-4. **Tallies from receipts.** Every headline number computed from the raw exports, not
-   estimated. Cross-checks where possible (e.g. promote-PR count vs main-branch merges).
-5. **The small-things catalog.** Deliberately sweep for the easily-forgotten: one-line
-   fixes with big impact, bugs diagnosed, tools built, workflows invented, docs written,
-   process contributions. Totality means these get rows too.
-6. **The discretionary pass.** Separately from what was done, ask what was *not required*:
-   work nobody assigned, easy paths refused, standards exceeded, ownership past the role
-   boundary, work whose beneficiary is someone else, personal cost, craft nobody would have
-   missed, professional courage. Then name the PATTERN in it, because the pattern is the
-   finding (e.g. "the discretionary effort presents as refusal, not addition"). Pair it with
-   an honest "this was actually assigned" list so the claim stays clean.
-7. **The character synthesis.** Turn the character lane into 4-6 named traits with evidence,
-   and connect them to the record: this is where you show that the contributions came out of
-   how the person thinks. If a trait cannot be tied to something they produced, cut it.
-
-## Phase 3 - PRESENTATION (two artifacts, not one)
-
-A testament produces **two documents**, because they answer different questions and one
-cannot do both jobs. Ship both unless the user says otherwise:
-
-```
-CONTRIBUTIONS.md         the LEDGER   - what was done, counted, sourced, verifiable
-REVIEW.md                the ESSAY    - who was doing it, how they think, what it meant
-contributions-evidence/  the SWEEPS   - one report per source, incl. the character
-                                        and discretionary lanes
-receipts/                raw exports, so every number stays recomputable forever
+```text
+CONTRIBUTIONS.md         the LEDGER   — counted, sourced, verifiable case
+REVIEW.md                the ESSAY    — who did it, how they think, what it meant
+contributions-evidence/  the SWEEPS   — one raw field report per source (+ character/discretionary)
+receipts/                raw exports + deterministic tally script (recomputable forever)
 README.md                downstream-use rules (tier discipline for anyone quoting this)
 ```
 
-Name the files for what they are, never for the skill. "Testament" is the process; nobody
-opening the folder in three years should have to know that.
+### Keep the three voices strictly separate
+- **Evidentiary register (`CONTRIBUTIONS.md`):** Lawyer / auditor laying out a case. Deliberately unemotional: no unsourced adjectives survive (*"impressive"* dies; *"+42,810 lines across 312 files, per `receipts/prs.json`"* survives). Disclose gaps, heuristics, and assigned counter-lists on the face of the document. **This ledger is a permanent deliverable in its own right, not scaffolding for the essay.**
+- **Plain-English mentor register (`REVIEW.md`):** Prose, not tables — a thoughtful mentor reading the finished ledger and contemporaneous testimony to explain the person behind the work. Hard voice invariants (inlined so low-effort passes never miss them): **second person for the subject (third for a file), zero scores or grades, never praise without a concrete instance attached, include testimony-labeled contemporaneous observation + honest criticism with concrete fixes, and place at least one blindspot finding the subject cannot see about themselves last.** Read [references/essay-and-instances.md](references/essay-and-instances.md) before drafting for the full section palette and two calibration instances.
+- **Harvest register (`contributions-evidence/`):** Raw field reports — dated tables, verbatim texture, ugly numbers, explicit `"could not find"` gaps, and visible correction notes. No editorializing.
 
-### The three registers - do not let them bleed
+**Write & critique order is law:** **Ledger (`CONTRIBUTIONS.md`) → Cold Critic pass (ledger vs. harvests/receipts) → Essay (`REVIEW.md`) → Cold Critic pass (essay vs. ledger + fan-letter check).** Writing the essay first turns the sweep into flattery fishing for supportive numbers, and skipping critique after the essay lets fan-letter drift slip past. Never bleed feeling into the ledger or cite any figure in the essay absent from the ledger.
 
-The split is not organizational, it is a difference in VOICE, and each voice is doing a job
-the others cannot do.
+### `CONTRIBUTIONS.md` — Five Layers
+- **Layer 0 — The Verdict:** One page of script-computed headline numbers with receipt pointers + plain evidence-backed judgment.
+- **Layer 1 — The Chapters:** Data-derived chronology (dates, role, shipped work, evidence density, receipts — each a case-study seed).
+- **Layer 2 — The Total Ledger:** Every contribution as a row grouped by domain, including the small-things catalog.
+- **Layer 3 — The Tally:** Quantified source-of-record (counts, cadence, tier breakdown) pointing to raw receipt lists.
+- **Layer 4 — Skills, Roles, Words:** Credibly supported roles + receipt-backed, tier-safe claim lines (drop when not job-hunting).
 
-**CONTRIBUTIONS.md speaks in the evidentiary register.** Think audit report, or a lawyer laying
-out a case: black and white, claim followed by receipt, quantities with their source column,
-attribution tiers stated on the face of the document, tables wherever a table will carry it.
-Deliberately unemotional. No adjective survives that cannot be sourced; "significant" and
-"impressive" are not findings, "+169,508 lines across 747 files, per the PR enrichment" is.
-Ambiguity is disclosed rather than smoothed - gaps named as gaps, heuristics labelled as
-heuristics, a "this was actually assigned" counter-list beside the discretionary claims. The
-test is adversarial: a hostile reader should be able to walk every number back to a file and
-fail to catch you out.
+## Gotchas
 
-**Laying that surface area down is a deliverable in its own right, not scaffolding for the
-essay.** Say this plainly to the subject, because they will underrate it. Most people have
-never seen the complete map of what they did; the map has standing on its own as the thing
-that survives scrutiny, settles a promotion case, or gets read by someone in five years who
-needs to know what happened. Even if the essay is never written, the audit is the permanent
-record. Build it to that standard.
+- **Flattery & fan-letter drift:** A tool built to surface someone's work is structurally tempted to inflate it — and inflated claims detonate in interviews. Require tier hedging, assigned counter-lists, explicit leveling gaps, and concrete criticism with fixes in `REVIEW.md` (an essay with no honest criticism automatically fails).
+- **Author grading their own draft:** Re-reading your own book misses both overclaims and omissions. Always run a **cold-context critic subagent** (passing *only* `CONTRIBUTIONS.md`, `REVIEW.md`, `contributions-evidence/`, and `receipts/` with zero drafting history; isolated fresh pass if single-agent) attacking in **both directions** (missed wins AND overclaims/tier-slips/absorbed teammates).
+- **Invisible non-code tracks:** VCS-only sweeps look exhaustive while silently erasing video, design, research, ops, and QA labor. Always state which sources cannot see which kinds of work.
+- **LLM mental math:** Counting PRs or lines in prose hallucination-drifts fast; every headline number must come out of the deterministic tally script over `receipts/`.
+- **Name-match blindness:** Keyword-grepping repos/vaults misses every project filed under an alternate slug — always census by artifact type first.
 
-**REVIEW.md speaks in plain English.** This is where everything the ledger cannot hold goes:
-the contemporaneous observation, the testimony, the character evidence, the meaning. Full
-sentences, a point of view, the subject's own words quoted where they beat yours. It is the
-document that answers *who was doing this and how do they think*, and it is the only place
-the evidence gets to become a judgment. The register is a thoughtful mentor writing after
-watching the whole era, not a report generator.
+## Quality Gate
 
-**contributions-evidence/ speaks in the harvest register.** Between the other two, and worth
-getting right because subjects often like these files as much as the polished ones. Each
-sweep is a field report: dated tables, one row per finding, a source ref on every row, and
-its own honest sections for what could NOT be found and where the sweep's own method was
-weak. No synthesis, no argument, no ranking unless the brief asked for one - a sweep that
-starts interpreting is doing the ledger's job badly. Preserve raw texture: verbatim quotes,
-exact filenames, the ugly numbers. These are the working papers behind the audit, and they
-are what makes the ledger checkable rather than merely assertive. They also carry the
-correction trail: when a later pass finds a sweep was wrong, fix it in place with a visible
-note rather than silently, so the evidence chain stays honest about itself.
-
-**The bleed to avoid, in all directions.** Do not put feeling in the ledger: it corrodes the
-one property that makes the ledger useful, which is that it looks like it has no opinion. Do
-not put unsourced numbers or fresh claims in the essay: every figure it uses must already
-exist in the ledger, because the essay's authority is entirely borrowed from the ledger's
-verifiability. When you find yourself wanting to argue a point in the ledger, that is the
-essay asking to be written. When you find yourself wanting to cite a new statistic in the
-essay, that is the ledger asking to be updated first.
-
-**Write the ledger first.** Always. The essay is a reading OF the ledger, and writing it
-first produces flattery instead of assessment - you will reach for evidence that fits a
-conclusion you already drafted. Ledger, then critic pass, then essay.
-
-### Artifact 1 - CONTRIBUTIONS.md, the layered book
-
-*Evidentiary register throughout.* Five layers - totality AND extraction in one artifact:
-
-- **Layer 0 - The Verdict**: one page of headline numbers with sources; ends with a plain
-  judgment the evidence supports.
-- **Layer 1 - The Chapters**: the era as data-derived story; each chapter dates, role,
-  what shipped, evidence density, receipts. Each chapter should read as a case-study seed.
-- **Layer 2 - The Total Ledger**: every contribution as a row, grouped by domain, each
-  with its receipt. Small things included by design.
-- **Layer 3 - The Tally**: the quantified source-of-record (counts, lines, cadence,
-  superlatives, tier breakdown) with pointers to the complete per-item lists.
-- **Layer 4 - Skills, Roles, Words**: domains mapped to roles they credibly support, plus
-  ready-to-paste claim lines - every line receipt-backed and tier-safe. Droppable when the
-  audience is not job-hunting.
-
-### Artifact 2 - REVIEW.md, the essay
-
-*Plain English throughout.* Prose, not tables. This is where contemporaneous observation lands as a portrait of a person rather than a list of outputs — an assessment a thoughtful mentor would write after watching the whole era. Read [the essay section palette and worked instances](references/essay-and-instances.md) before drafting. Core voice rules: second person for the subject (third for a file), no scores or grades, never praise without an instance attached, require testimony-labelled contemporaneous observation + honest criticism with concrete fixes, and put at least one finding the subject probably cannot see about themselves last.
-
-## Quality Gate (falsifiable - the critic IS the gate)
-
-A testament is finished ONLY when all four hold; otherwise it is a draft - redo:
-
-1. At least two independent evidence layers were harvested and cross-checked.
-2. Every number in Layers 0 and 3 traces to a receipt in `receipts/` or `evidence/`.
-3. An **adversarial critic pass ran in BOTH directions** - omissions (what the harvests
-   contain that the book missed) AND overclaims (numbers that don't match sources, tier
-   slips, teammates absorbed, template-arc contamination) - and every finding was patched
-   or explicitly waived with a reason. The critic must be a fresh pass over book-vs-
-   harvests, not the author rereading their own draft.
-4. The named gaps in the era are stated in the book, not smoothed over.
-5. If any contemporaneous source existed, the character lane ran, and REVIEW.md contains
-   both a testimony-labelled section and at least one honest criticism with a concrete fix.
-   An essay with no criticism in it has failed its gate regardless of how good it reads.
-6. The registers held: no unsourced adjective or feeling in the ledger, no figure in the
-   essay that is absent from the ledger. Spot-check three numbers from the essay against
-   the ledger and three claims from the ledger against `receipts/`; any miss is a redo.
-
-## Worked instances
-
-See [references/essay-and-instances.md](references/essay-and-instances.md) for two maximally-different calibration instances (startup internship vs multi-client freelancer). Re-run the census from scratch every time; never default to an instance's domain.
-
-## Guardrails
-
-- **This skill's own worst failure mode is flattery.** A tool whose purpose is to show
-  someone their work is structurally tempted to inflate it - and inflated claims detonate
-  in interviews. The defenses are not optional: the tier system, the both-directions
-  critic, the teammates-never-absorbed rule, and receipts for every number. When in doubt,
-  the hedged claim is the correct claim. Note: a good critic also catches UNDER-selling -
-  honesty cuts both ways.
-- **The essay has its own failure mode: the fan letter.** The review is the document most
-  likely to drift into praise, because it is prose and the subject is reading it. Defenses:
-  every strength carries an instance, the honest-criticism section is mandatory and specific,
-  the leveling names what is missing, and the discretionary claims carry their "this was
-  actually assigned" counter-list. If the subject reads it and feels only flattered rather
-  than also seen, it failed.
-- The second failure mode is the highlight reel: the small-things catalog and the
-  bottom-up chronology exist precisely to defeat it.
-- **The third is the invisible track.** A tally built from one system (usually version control)
-  reads as complete while missing entire categories of labour that leave no commits - production,
-  design, research, ops, verification. State plainly in the book which sources CAN'T see which
-  kinds of work, so a thin section reads as a coverage limit rather than a light month.
-- Read-only toward all evidence sources. Never mutate diaries, trails, or repos while
-  harvesting.
-- Nothing is published anywhere external; output lands in local files only.
-- If tracers die mid-harvest (session limits, crashes), resume them from their transcripts
-  rather than restarting - harvest work is expensive.
-
-## Sibling wiring
-
-Testament is a downstream consumer of the scribing ecosystem: **memory-scriber** entries
-and **trail-scriber** vaults are deposits; testament is the withdrawal. The richer the
-scribing habit, the fuller the testament. Note specifically that memory-scriber's reflective
-middle sections (the "who they are", "how we work together", "their taste signals" style
-observations) are the single best source for the character lane, because they are
-contemporaneous testimony rather than reconstruction - and they are invisible to any harvest
-that greps for project names. Read those files whole. It also reads (never writes) repo `MAP.md`
-atlases produced by devour-style study modes. If the subject's environment lacks these,
-the census simply finds fewer layers - say so in the book's provenance note.
-
-## What Not To Do
-
-- Do not invent, extrapolate, or "round up" a contribution no receipt supports.
-- Do not absorb teammates' or shared-account work into tier-1.
-- Do not impose a template arc on the chapters - the chronology is the boss.
-- Do not ship without the critic pass; do not let the author grade their own work.
-- Do not summarize away the raw receipts - they are the point.
-- Do not treat the ledger as a rough draft of the essay. It is the permanent record, it is
-  the thing that survives an adversarial reader, and for many subjects it is the more
-  valuable of the two documents.
-- Do not write the essay in the ledger's voice or the ledger in the essay's. A ledger with
-  opinions cannot be trusted; an essay with no voice will not be read.
-- Do not recite this skill's internal method labels at the user; deliver the book.
+A testament is done **only** when all hold (else patch and re-verify):
+1. `>= 2` independent evidence layers harvested read-only by artifact type, with raw receipts and deterministic tally script saved under `receipts/`.
+2. **Cold both-directions critic pass** ran over drafts vs. harvests/receipts, with every omission and overclaim patched or waived with an explicit reason.
+3. Attribution tiers, coverage gaps, and invisible tracks are disclosed plainly on the face of `CONTRIBUTIONS.md`.
+4. If contemporaneous sources existed, the Character Lane ran, and `REVIEW.md` includes testimony-labeled observations plus specific honest criticism with fixes.
+5. Registers held cleanly: spot-check 3 figures from `REVIEW.md` against `CONTRIBUTIONS.md` and 3 claims from `CONTRIBUTIONS.md` against `receipts/` — any mismatch or unsourced feeling in the ledger triggers a redo.

@@ -7,31 +7,29 @@ Invoke the `research-report` skill in **scan mode** for the topic: $ARGUMENTS
 
 Lightweight pipeline:
 
-1. Pick the right sources for the topic (same logic as official mode — marketing → Reddit/web/PH; engineering → GitHub/docs; etc.)
-2. Research with the same depth and breadth as official mode — do not skimp on coverage
-3. Reply directly in chat with this exact structure:
+1. Partition into Primary, Practitioner, and Counter-Evidence lanes (same rigor and source-credibility tiers as official mode; parallelize via subagents where available)
+2. Reply directly in chat with this structure:
 
 ```markdown
 ## Key findings
-- Bullet 1 (the punchline, not the setup)
+- Bullet 1 (punchline + evidence tier)
 - Bullet 2
-- Bullet 3
+
+## Counter-evidence & tradeoffs
+- What failed, is contested, or limits the headline claim
 
 ## Sources
-- [Link with one-liner of why it's relevant]
-- [Link with one-liner of why it's relevant]
+- [Link — tier & why relevant]
 
-## Caveats / what I didn't check
-- One-liner about gaps
+## Gaps / unchecked
+- One-liner about what could not be verified
 
 ---
-*Want me to save this as an official research report? Reply yes and I'll promote.*
+*Freeze as committed repo Markdown (`immortalise`) or render as a polished browser report (`official`)?*
 ```
 
-**Do NOT write any files** unless the user replies yes to the promote prompt. If they confirm, transition to official mode using the same findings:
-- Run `scripts/bootstrap.sh`, `scripts/new.sh <umbrella> <slug>`
-- Convert the chat findings into `notes.md`
-- Synthesize `.build/report.qmd`
-- Render with `scripts/render.sh <umbrella> <slug>` and open
+**Do NOT write any files** unless the user chooses promotion:
+- If they pick `immortalise`, hand off to `workbench:immortalise` (`<project-root>/immortalise/`).
+- If they pick `official`, run `scripts/bootstrap.sh`, `scripts/new.sh <umbrella> <slug>`, write `notes.md` + `.build/report.qmd`, and run `scripts/render.sh <umbrella> <slug>`.
 
-Apply the same design rules as official mode: no emojis, declarative tone, sources cited inline.
+Apply the same prose rules as official mode: no emojis, direct evidence-calibrated prose, sources cited inline.

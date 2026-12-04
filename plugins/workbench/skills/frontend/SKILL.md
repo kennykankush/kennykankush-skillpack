@@ -1,208 +1,112 @@
 ---
 name: frontend
-description: Agentic frontend design framework, with a code path and a Claude Design path. Use for any UI work where how it looks matters - new pages and apps, revamps, redesigns, polishing, or when the user says it looks generic, amateurish, plain, cheap or "not it", asks for a style ("premium", "modern", "clean", "sleek", "like Stripe"), or asks to research how good products do something. Checks its tooling first, studies what the product is and who uses it, then runs taste, references, style options, design system and tokens, asset fetching, build with real content and every state, self-critique and memory, with motion as the final layer. Keeps a taste memory that learns from every approval and rejection.
+description: >-
+  End-to-end agentic frontend design framework: taste memory, product study, domain +
+  quality screen references, named directions, DESIGN.md + code tokens, real assets,
+  DOM-audited screenshot self-critique, and motion. Use on any UI build, revamp, polish,
+  or "make this look premium / not generic" request.
 ---
 
-# frontend
+# Frontend — Reference-Led Design & Build Framework
 
-A framework, not a style. There is an infrastructure of reference sources, design skills, motion skills and design packages, and asset sources. Use what the task needs and skip the rest. The non-negotiables are the gates: see real references before deciding, write the system before building, critique your own screenshots before showing anything, and record what the user says.
+A framework, not a house style. Use the pieces the task needs and skip the rest. Four gates are non-negotiable: **understand the product before looking at references**, **see real screens before picking a direction**, **write the token system before coding**, and **run DOM telemetry + screenshot critique before showing anything**.
 
-The user should never have to be the visual QA, never have to ask for references to be looked at, and never have to ask for the design skills to be loaded.
+The user should never have to act as visual QA, remind you to check references, or ask you to load craft skills.
 
-## 0. Check the setup
+> **External access notice:** Reference research and asset fetching query configured MCP sources (`refero`, `mobbin`, `lazyweb`, `awwwards`, `madegood`, `better-icons`, `context7`) and inspect live public reference sites via `playwright` / `chrome-devtools`. Never send confidential user data or unpublished code to third-party services.
 
-Once per session, run:
+## 0. Check Setup (Once Per Session)
 
-```
-python3 <skill-dir>/scripts/check.py
-```
+Run `python3 <skill-dir>/scripts/check.py` once per session to check reference MCPs, browser tools, craft skills, offline brand `DESIGN.md` systems, and `~/.agents/taste/TASTE.md`. It prints `OK / AUTH / MISSING / OFF / UPDATE` (exits `1` *only* when blocking `chrome-devtools` or `impeccable` is `MISSING`/`OFF`; exits `0` even when `AUTH`/`UPDATE`/optional `MISSING` appear) and never installs anything.
 
-It reports every reference MCP, skill, the brand-systems library and the taste memory across Antigravity (`agy`), Claude Code, Codex and Gemini CLI, as OK / AUTH / MISSING / OFF / UPDATE, with the fix command for each. It never installs anything.
+- Even when `check.py` reports all `OK`, still verify reference MCPs are actually callable in *this* session (disk config ≠ loaded session) and run one cheap probe on configured paid sources (`refero`/`mobbin`) so inactive plans surface upfront — confirm in one line and proceed.
+- **Read [setup.md](setup.md) ONLY** if `check.py` shows non-`OK` statuses, a configured MCP is missing from the live session, or a paid source refuses searches.
 
-- Everything OK: say so in one line and continue.
-- Anything else: show the user the short list with the fix commands and offer to run them. Logins (AUTH) are theirs to do; say exactly where (for example `/mcp` in Claude Code, MCP settings in Antigravity, or `/mcp auth` in Gemini CLI). Paid sources (Refero, Mobbin) are optional: mention once that they exist, never push.
-- If the user declines, continue with what is available. Only a missing browser tool (`chrome-devtools`) or missing `impeccable` blocks the full loop; without them, say what is degraded and proceed.
-- **Config is not the same as loaded.** The script reads config files; a session only has the MCP servers that existed when it started. Confirm the reference tools (`refero`, `mobbin`, `awwwards`, `madegood`, `lazyweb`) are actually callable in this session through the active host's MCP mechanism (for example `mcp__<server>__*` in Claude Code, or `call_mcp_tool` / deferred MCP tools in Antigravity). If a configured source is not loaded, tell the user it needs a fresh session (or `/mcp` reconnect) to appear, and list which sources this session can use.
-- **Logged in is not the same as paid.** Refero and Mobbin accept the login but refuse searches without an active plan. Make one cheap real search on each paid source during setup; if it refuses, report it here ("Refero: plan inactive") rather than discovering it mid-research.
-- Taste memory missing: copy `TASTE.template.md` to `~/.agents/taste/TASTE.md` (with the user's agreement) so learning can start.
+## Infrastructure & Skill Loading
 
-## Infrastructure
+Load each named skill via the active host's skill mechanism when its step begins — knowing a skill exists is not using it. **Read [research.md](research.md) ONLY during Step 2** (element types, source fan-out, per-step skill loading map) or when the user asks for the Claude Design path (Claude Code only; all other hosts use the Code path).
 
-**See (real screens, by domain)** - query every one that is loaded (see step 2), not just the first that answers:
-- `refero` - styles (type, colour, layout, spacing), screens, flows. Best for why something looks good. Paid; ration calls.
-- `mobbin` - large library of app and web screens, flows, sections. Paid.
-- `lazyweb` - screens, flows, A/B experiments, growth patterns.
-- `awwwards` - award-winning sites; captures live sites, motion DNA, scroll maps, side-by-side comparisons.
-- `madegood` - typography and brand references, palettes, UI screens.
-- `~/.agents/references/awesome-design-md/design-md/<brand>/DESIGN.md` - ready-made brand systems (Stripe, Linear, Vercel, Cursor, Framer, Coinbase and more). Free and offline; the fastest way to blend known styles.
-- Galleries reachable through the browser: Godly, Land-book, Lapa Ninja, SiteInspire, Kombai Gallery, Dribbble (often unshipped concepts; treat as mood, not proof).
+- **References:** `refero` (paid), `mobbin` (paid), `lazyweb`, `awwwards`, `madegood`, offline `~/.agents/references/awesome-design-md/design-md/<brand>/DESIGN.md` (free, always available), live sites (`chrome-devtools` / `playwright`).
+- **Craft & Assets:** `impeccable` (spine), `ui-ux-pro-max`, `better-icons`, `emil-design-eng`. Read sibling craft guides **only at their active step**: [typography.md](typography.md) & [lookdev.md](lookdev.md) in Step 4, [assets.md](assets.md) in Step 4 assets, [libraries.md](libraries.md) when picking packages.
+- **Motion (final layer):** `motion-director`, `motion-design` / `motion-design-lottie`, `gsap-*`, `web-motion-auditor`, `fixing-motion-performance`.
 
-**Measure and capture** - `playwright` for screenshots at several viewports and clicking through flows; `chrome-devtools`: open a reference live, screenshot it, read computed fonts, sizes, line heights, colours, radii, shadows and spacing (`evaluate_script`, `get_css_styles`). Computer use is the fallback for sites that block headless browsers.
+If a reference source fails mid-task, note it in one line and continue with the others — never substitute text-only web search for seeing real screens.
 
-**Decide and build** - `impeccable` is the spine (PRODUCT.md, DESIGN.md, shape, typeset, layout, colorize, bolder, quieter, polish, critique, finish review). `ui-ux-pro-max` for its searchable data (styles, palettes by industry, font pairings, UX rules) when proposing directions; `refero-design` for the Refero research method; `better-icons` to find real icons instead of drawing them; `emil-design-eng` for component feel; `design-taste-frontend`, `high-end-visual-design`, `frontend-design` as extra style lenses when useful.
+## The Loop
 
-**Typography** - [typography.md](typography.md): finding faces from references, free and paid sources, pairing, setting (scale, trim, wrapping, numerals) and loading without layout shift.
+### 1. Read Taste & Classify
 
-**Look development** - [lookdev.md](lookdev.md): lighting, materials, texture, depth and compositing, colour grading, lens and post, and the rule for effects. Shaders, textures and effects serve one look.
+Read `~/.agents/taste/TASTE.md`, then project `PRODUCT.md`, `DESIGN.md`, and `.design/` if present. Translate style adjectives through `TASTE.md` (or state concrete visual traits where silent) in one line so the user can correct immediately.
 
-**Assets and graphics** - [assets.md](assets.md): icons, photography, illustration, 3D, motion files, backgrounds, product imagery, logos. Material is fetched, never faked.
+Classify as **`new`**, **`revamp`** (replace visual world), **`refine`** (keep world, raise craft), **`blend`** (*"like X meets Y"*), or **`critique`** (review only, no edits). When style words are vague on a new project, run a quick visual intake first: show 6–9 varied domain screens and ask which feel right/wrong, logging picks into `TASTE.md`.
 
-**Packages** - [libraries.md](libraries.md): shaders, 3D, interactive vector, motion, unstyled primitives, type, icons, charts. Installed per project; fetch current docs with `context7`.
+### 1b. Understand the Product (Gate: No References Before This)
 
-**Motion** - `motion-director` (concept and stack), `motion-design` / `motion-design-lottie` (timing, easing, choreography), `gsap-*`, then `web-motion-auditor`, `design-motion-principles`, `fixing-motion-performance` to check it.
+Study `PRODUCT.md`, README, routes/components, data models, and live app screenshots (if running). Write or confirm `PRODUCT.md` (via `impeccable init` if absent): category, real user role & setting, core jobs + primary flow, IA, key data objects & states, surface mode (`persuade | operate | read | experience`), and what currently works and must survive. Echo a 3–4 line readback to catch misunderstandings before research starts.
 
-**Verify** - impeccable `critique` and its finish reviewer, `web-design-guidelines`, `webapp-testing`.
+### 2. See Real References (Gate: No Direction Before This)
 
-If a source fails mid-task, say so in one line and use the others. Never replace the reference step with text-only web search.
+Label and gather **both** groups across every loaded source in parallel (break surfaces into element types per [research.md](research.md)):
+- **Domain references** (same category — teaches data density, vocabulary, workflows, and user expectations).
+- **Quality references** (best-crafted products from any category — sets the bar for type, spacing, depth, and polish).
 
-## Load the skills, do not just know them
+Never present a quality reference as the domain's gold standard. Offline brand `DESIGN.md` files and live `chrome-devtools` / `playwright` captures run every time as a free baseline.
 
-The infrastructure only helps once loaded. At each step, actually invoke the skills it names through the active host's skill mechanism (the `Skill` tool in Claude Code, `$skill` in Codex, reading `SKILL.md` / `/<skill>` in Antigravity, Gemini CLI, Cursor, or OpenCode) and read the reference files; knowing a skill exists is not using it. Load them when the step starts, not after the user asks. See the per-step skill loading map in [research.md](research.md).
+**Coverage floor:** `15–30` screens across `>= 3` sources (`4+` when loaded), `>= 5` domain and `>= 5` quality, plus live computed-token inspection (`fonts, sizes, radii, spacing, shadows, surfaces`) on the top `3–5` references. (`refine`: `8–10` screens for the target element across `>= 2` sources.) Read every saved reference before citing it. Never start building an element on assumptions while its reference search is still running.
 
-Skip a skill only when the step genuinely does not need it, and say which skills were loaded in the step's report.
+Save `.design/REFERENCES.md` (coverage counts + unavailable sources, per-ref link/screenshot in `.design/refs/`/group/lesson, measured live tokens, and shared visual patterns). If the floor cannot be met, disclose that plainly before proposing directions. When new research contradicts earlier tokens, name what superseded what and sync `REFERENCES.md` + `DESIGN.md`.
 
-## Two paths
+### 3. Propose Directions + One Signature Move
 
-- **Code path (default)** - design and build directly in the project's code. Works in every agent (Antigravity, Claude Code, Codex, Gemini CLI, Cursor, OpenCode).
-- **Claude Design path** - when the user says "use Claude Design", wants to see designs before code, or wants comps to share and comment on (`claude.ai/design`). Available only in Claude Code; on Antigravity, Codex, Gemini CLI, or other hosts, say so and use the code path. Full steps in [research.md](research.md).
+**Show, don't describe.** Put key reference images beside a current-state screenshot. In terminal hosts without inline images, build `.design/refs/index.html` (and `.design/comps/index.html`) as a captioned contact sheet and open it (`open` / `xdg-open`).
 
-## The loop
+Propose **2–3 named directions** (mood, type, palette, depth, reference lineage) and recommend one. **Signature Move check:** To avoid shipping a generic Linear/Stripe clone, every direction must name **one signature visual or interaction detail native to this product's domain** that couldn't be copy-pasted onto an unrelated SaaS template (hand off to `novelty` first if the product flow itself needs a leapfrog).
+- `new` / `revamp`: render quick representative screen comps in parallel (one subagent per direction where supported) so directions stay genuinely distinct.
+- `refine`: show before/after of the target element first; only propose a new world if references prove the incumbent style itself is broken.
 
-### 1. Read taste
-Read `~/.agents/taste/TASTE.md`, then the project's PRODUCT.md, DESIGN.md and `.design/` if present. Translate the user's style words through TASTE.md; where TASTE.md is silent, state your reading of the word as concrete visual traits. Either way, say the translation in one line so the user can correct it.
+### 4. Write the Token System & Fetch Real Assets (Gate: No Code Before This)
 
-Classify the request:
-- **new** - a surface that does not exist yet
-- **revamp** - replace the visual world ("redo", "start over", "not it", "go all out")
-- **refine** - keep the world, raise quality ("spacing is off", "fonts feel weak")
-- **blend** - "like X but Y", "X meets Y"
-- **critique** - review only, no edits
+Record the full system in `DESIGN.md` (`impeccable init/shape`): named fonts + rationale ([typography.md](typography.md)), light/materials/elevation/at most one signature effect ([lookdev.md](lookdev.md)), spacing grid, palette + roles, one unified radius/card/button language, packages ([libraries.md](libraries.md)), asset language ([assets.md](assets.md)), and light/dark + breakpoints.
 
-**Calibrate when the words are vague.** On a new project, or when the style words are ambiguous and TASTE.md does not settle them, run a quick visual intake before research goes deep: show 6-9 varied reference screens from the domain and ask which feel right and which feel wrong. One round of pointing replaces several rounds of adjectives. Record the answers in TASTE.md (with the screens) and the log.
+Write tokens directly as source code (CSS custom properties / Tailwind theme / token JSON) and edit styles at their source — never stack `!important` override blocks over an old system. Fetch real icons (`better-icons`), graded photography, and consistent graphics into `.design/ASSETS.md` with sources/licenses (zero lorem pictures or hand-drawn icon placeholders).
 
-### 1b. Understand the product (gate: no references without this)
-Design follows what the product is for. Before looking at anyone else's screens, study this one:
+### 5. Build Static First With Real Content & Every State
 
-- **Read it**: PRODUCT.md, README, docs, the routes and page components, the data models and API shapes. If the app runs, open it and click through every screen and the main flow end to end, screenshotting as you go.
-- **Write down** (in PRODUCT.md, creating it through impeccable `init` if missing, or confirming it if present):
-  - what the product does and the category it competes in
-  - who uses it (role, expertise, how often, in what setting: a SOC analyst at a desk all day reads differently from a founder checking once a week)
-  - the core jobs, in order of importance, and the one flow that matters most
-  - the information architecture: screens, navigation, how they connect
-  - the key objects and data (findings, assessments, invoices, tracks...) and their states
-  - the mode of each surface: persuade, operate, read or experience (impeccable's terms)
-  - what is working today and must survive the redesign
-- **Then derive** the domain to research, the surfaces in scope, and their element types (step 2), from this, not from the request's wording alone.
+Build with `impeccable` and `emil-design-eng` loaded. When one component looks off, fix the underlying type scale, spacing token, or card primitive globally rather than patching locally. Use realistic copy, long names/numbers, and dense + sparse datasets; build every state (`empty`, `loading` matching final layout without shift, `error`, `partial`, `first-run`). Keep motion for Step 7.
 
-Say the product read back to the user in three or four lines so a wrong reading is caught before research starts. On a refine of a product already studied this session, a quick confirmation is enough.
+### 6. Self-Critique: DOM Telemetry + Visual Review (Gate: Nothing Shown Before This)
 
-### 2. See references (gate: no direction without this)
-From the product study, name the domain (fintech, security, dev tool, SaaS marketing, consumer app...) and the surfaces (dashboard, settings, login, onboarding, setup...). Gather two groups of references, labelled, and both are required:
+Passing builds or tests is not visual QA. Before asking the user to look:
 
-- **Domain references** - products in the same category. They answer what this screen must show and how people in this field expect it to behave: the data, the vocabulary, the workflows, the density. A security tool learns findings, severity and evidence from security tools.
-- **Quality references** - the best-crafted products from any category. They set the visual bar: type, spacing, depth, surfaces, motion.
+1. **Run Programmatic DOM/CSS Telemetry first** (`chrome-devtools` `evaluate_script` or Playwright across desktop + mobile + every theme):
+   - Verify chosen web fonts actually loaded (`document.fonts` — catch silent system-font fallback).
+   - Detect horizontal overflow (`document.documentElement.scrollWidth > clientWidth`).
+   - Catch broken `<img>` tags, zero-dimension SVGs, and console/network errors.
+   - Audit token drift (raw non-token hex colors, inconsistent border-radius/padding scatter, missing focus styles, low contrast).
+2. **Visual comparison:** Screenshot desktop + mobile + every theme/state, place beside top references on the contact sheet, and inspect every pixel against `TASTE.md`'s Rejected list. For major revamps where subagents are available, spawn a **cold-eye visual critic** inspecting the screenshots against `DESIGN.md` + references without build-turn authorship bias. Fix `impeccable` detector findings globally across the codebase (invoke its hook helper directly via `~/.agents/skills/impeccable/scripts/impeccable hooks ...` rather than `npx`).
 
-Structure comes from the domain group; craft comes from the quality group. Never present a quality reference as the domain's gold standard. When a source is thin on the domain (Refero has few security products, for example), say so and look harder elsewhere: Lazyweb, Mobbin, product documentation screenshots, public demos, the products' own marketing pages showing the real UI.
+Fix everything found in one batch, re-verify once, then show screenshots (offering `impeccable live` or numbered screenshot annotations so feedback is surgical). Never hand off known defects listed as "next."
 
-**Research the parts the surface is made of, not just the page.** Without being asked, break the surface into its element types (see the surface-to-elements and source fan-out tables in [research.md](research.md)) and fan out across **every loaded source** in parallel where the host allows (subagents, workflows, or parallel calls) — querying `refero`, `mobbin`, `lazyweb`, `awwwards`, `madegood`, offline brand `DESIGN.md` files, user-provided screenshots, and live sites (`chrome-devtools` / `playwright`).
+### 7. Motion (Final Layer)
 
-The brand DESIGN.md files and live capture are free and always available: run them every time, as the baseline that holds even when paid sources refuse or come back thin. Read any reference you saved before writing about it; never cite a screen you have not looked at.
+Only after static layout is approved: load `motion-director` (concept/stack), timing skills (`motion-design` / `gsap-*`), and verify with `web-motion-auditor` + `prefers-reduced-motion` + `fixing-motion-performance`. Motion confirms existing hierarchy — it never rescues a weak layout.
 
-Coverage floor: 15-30 screens from at least 3 different sources (4+ when they are loaded), with at least 5 domain references and at least 5 quality references. One source is never enough, however good its results; stopping at the first answer is the most common way this step fails. Then open the best 3-5 live (`chrome-devtools` / `playwright`) and measure their real tokens: fonts, sizes, radii, spacing, shadows, background treatment. For refine, the floor is 8-10 references for the specific element, from at least 2 sources.
+### 8. Remember Immediately
 
-When the user asks to "check references", "find the golden standard" or similar, rerun the fan-out for the element in question; do not answer from the earlier set alone.
+In the **same turn** any user reaction arrives (never batch to commit): append verbatim reaction, options offered/picked/rejected, and one-line lesson to `~/.agents/taste/log.md`. Record project rulings in `DESIGN.md`. Promote patterns repeating across `>= 2` projects (or stated as general rules) into `~/.agents/taste/TASTE.md`. If feedback contradicts a `TASTE.md` rule, name the conflict and ask which holds. Rejecting a direction changes direction — never polish a rejected one.
 
-While a reference search for an element is still running (for example in a background agent), do not design or build that element "on known patterns" in the meantime; the search exists to shape it. Spend the wait on other agreed work (system fixes, other screens, tests, capture), and start the element when the references land.
+## Pace & Budget
 
-Write `.design/REFERENCES.md` in the project:
-- a coverage line: how many references came from each source, how many are domain and how many quality, and any source that was unavailable and why
-- each reference: link, screenshot (saved under `.design/refs/`), the source it came from, its group (domain or quality), one line on what it does well
-- measured tokens from the live references
-- the shared patterns: type pairing and scale, spacing rhythm, palette logic, background and depth, card language, motion character
+Stop only at true decision points (picking direction, unrequested scope/identity shifts, user-only logins/purchases). When the user says "go ahead" or "do everything," execute every agreed screen through build and Step 6 critique in one uninterrupted pass before reporting. Search free sources (`awesome-design-md`, live captures) first; ration paid `refero`/`mobbin` calls and reuse `.design/REFERENCES.md` across iterations.
 
-If the floor cannot be met (sources not loaded, quotas spent), say so plainly before proposing directions, rather than presenting thin evidence as research.
+## Gotchas
 
-When a later round of research contradicts an earlier one (corner sizes, palette, density), do not silently switch: name what changed, which evidence supersedes which, and update REFERENCES.md and DESIGN.md so they agree.
+- **Config ≠ loaded MCP & login ≠ paid plan:** `check.py` reads disk configs; verify MCPs are actually callable in this session and probe paid sources once during setup so refusals surface upfront (`setup.md`).
+- **Stopping at one reference source:** Stopping after the first tool that answers produces bland, narrow work — fan out across all loaded sources and enforce both domain + quality groups.
+- **Eyeballing without DOM telemetry:** Screenshot eyeballing routinely misses silent fallback fonts, 4px horizontal overflow, and stray raw hex values; always run the DOM audit first.
+- **Override-layer CSS rot:** Restyling components from outside with `!important` selector overrides creates permanent token drift; always update source tokens and component primitives.
+- **Skipping taste logging until commit:** Sessions crash or compact — log every reaction and choice in the exact turn it arrives.
 
-### 3. Offer styles (be proactive)
-**Show, do not describe.** Before asking the user to choose anything, show them the key reference images next to a screenshot of the current state. A direction the user has only read about is not approved.
+## Output & Quality Gate
 
-In a terminal host the user cannot see images in the chat, so build a contact sheet: write `.design/refs/index.html`, a simple grid of the saved screenshots, each captioned with name, source, group (domain or quality) and the one thing it teaches, with the current state's screenshot first; then open it for the user (`open` on macOS, `xdg-open` on Linux) and say it is open. Do the same for comps (`.design/comps/index.html`). In hosts that render images inline, show them directly.
-
-Do not wait to be told a style. From the references, propose 2-3 named directions that fit the domain, each in a few lines: mood, type, palette, depth, signature detail, and the reference it comes from. Example shapes: "quiet precision" (Linear-like), "glossy fintech" (rich gradients, big numbers), "editorial" (large serif type, generous space), "technical" (mono accents, grids). Recommend one.
-
-- revamp / new: show each direction as a quick comp of one representative screen (rendered and screenshotted, or a Claude Design artifact), and let the user pick before the full build. Build the comps in parallel where the host allows (one sub-agent or fork per direction, each given the references and one direction brief), so they come back faster and stay genuinely distinct.
-- refine: skip new directions unless the references show the incumbent style itself is the problem; then say so. Show a before and after of the element in question before applying it everywhere.
-- After each round of feedback, offer the next useful variation ("bolder", "quieter", a blend of two directions) rather than only asking what to change.
-
-### 4. Write the system (gate: no code without this)
-Record in DESIGN.md (impeccable `init` / `shape` own the file):
-- fonts (named, with the reason seen in references), type scale, weights, set per typography.md
-- look development: light direction, materials per surface, texture, elevation system, colour grade, and at most one signature effect (lookdev.md)
-- spacing grid, container widths, alignment rules
-- palette and roles, gradients, surfaces and depth (shadow, highlight edge, blur)
-- radius, card and button language: one language reused everywhere
-- packages chosen from libraries.md, and why
-- asset language: one icon set, one illustration or photo treatment, the background and texture approach (assets.md)
-- light and dark (if the product has both), and breakpoints
-
-Change the system at its source: edit the token values and the components that own a style. Do not append override layers (`!important` blocks, selector lists that restyle many components from outside) on top of the old system; they hide the real values, fight each other on the next change, and make drift certain.
-
-Then write the tokens as code the build must use: CSS custom properties, or the project's theme file (Tailwind theme, token JSON) if it has one. Components reference tokens, never raw hex values or one-off pixel numbers. With impeccable's detector hook on, raw values get flagged as they are written.
-
-### 4b. Fetch material
-Before building, gather the real assets the system calls for (assets.md): icons through `better-icons`, photography graded to the palette, illustration or generated art in one style, product screenshots in a consistent frame, 3D or Lottie files if the direction uses them. Record each with its source and licence in `.design/ASSETS.md`. No lorem pictures, stock blobs or hand-drawn icons in anything shown to the user.
-
-### 5. Build
-Build with impeccable and the craft skills loaded from the start. When one element looks off, check whether the type scale, spacing rhythm or card language is the cause and fix it everywhere, not just there. Build static first; motion comes last.
-
-Build with realistic content: real or realistic copy, long names and numbers, busy and sparse data. Build every state the surface has: empty, loading (skeletons that match the final layout), error, partial, first-run. impeccable `harden` and `onboard` cover these.
-
-### 6. Self-critique (gate: nothing is shown before this)
-Passing tests and a commit are not this step. Before telling the user to reload or look, you must have screenshotted the result yourself (Playwright or chrome-devtools) at desktop and mobile, in every theme the product has, and looked at the images. Set them beside the top references (add them to the contact sheet). Check:
-- edges align to one grid; nothing overflows or scrolls sideways
-- spacing follows the rhythm; no cramped or floating groups
-- type hierarchy is clear and the chosen fonts actually render
-- one card and button language; no mixed styles on one page
-- empty, loading, error and first-run states exist and look designed; loading does not shift layout
-- realistic and long content does not break the layout
-- dark mode (if present) and every breakpoint hold up, not just desktop and one phone width
-- assets are real and share one language; icons come from one set
-- tokens are used; no stray raw values
-- contrast and focus states pass a quick accessibility check; nothing obviously heavy (huge images, blocking fonts)
-- nothing on the TASTE.md Rejected list or in the project's rejections has crept in (re-read the list against the screenshots; for example coloured outlines on cards)
-- it reads at the references' level, not as a template
-
-Use impeccable critique or the finish reviewer for anything substantial. Treat impeccable's detector hook findings as part of this step: when it flags a pattern (a side-stripe accent, say), fix that pattern everywhere it occurs, not only the flagged line, and do not ask the user whether to keep the other instances. The launcher lives at `<impeccable-skill-dir>/scripts/impeccable` (for example `~/.agents/skills/impeccable/scripts/impeccable hooks ignore-value ...`); call it there rather than through npx.
-
-Fix everything you found in one batch, re-check once, then show. Do not hand the user a result with weaknesses you already saw and listed as "next"; fix them first, unless they need a decision only the user can make. Show screenshots, not descriptions.
-
-**Make feedback precise.** When showing work, offer the sharpest feedback tool available: impeccable `live` (the user clicks an element in the browser and gets variants of it), comments on a Claude Design artifact, or numbered annotations on the screenshots so the user can say "3 is off" instead of describing it.
-
-### 7. Motion (the final layer)
-Once the static design is approved, add motion: `motion-director` for the concept and stack, the timing skills for feel, the right package from libraries.md. Motion should confirm the hierarchy already there, not rescue a weak layout. Check with `web-motion-auditor` (including reduced motion) before showing it.
-
-### 8. Remember
-After each user reaction, in the same turn it arrives and before any other work (do not batch it to the commit; a session can end first):
-- Append to `~/.agents/taste/log.md`: date, project, surface, what was shown, the user's words verbatim, verdict (approved / rejected / partial), one-line lesson.
-- Choices between options count as reactions and are the richest signal: log what was offered, what was picked, what was passed over, and any complaint attached to the pick (for example "G1 100%, but the gap between the panes sticks out").
-- Project-specific decisions go to the project's DESIGN.md.
-- When a lesson repeats in 2 or more projects, or the user states it as a general preference, promote it into TASTE.md (decoded words, Approved, Rejected, Working rules).
-- If feedback contradicts a TASTE.md rule, do not overwrite silently: name the conflict and ask which holds.
-
-A rejection of the direction changes the direction; do not polish the rejected one.
-
-## Pace
-
-Stop only at the real decision points: choosing a direction, a change the user did not ask for that alters scope or identity, and anything only the user can do (a login, a purchase). Everywhere else, keep going.
-
-- When the user says "go ahead", "do everything", "keep going" or similar, run the whole remaining plan in one go: every screen and every fix you listed, each through build and self-critique, then report once at the end with screenshots. Do not end a turn with "shall I carry on?" or "next I would..." when the next step is already agreed.
-- Within a turn, finish what you listed; do not stop after the first item to ask about the second.
-- A long conversation is a reason to write the state down (status file, DESIGN.md, REFERENCES.md) so work survives, not a reason to stop. Suggest a fresh session at most once, and keep working if the user says to build here.
-
-## Budget
-
-Refero and Mobbin calls are metered. Search broadly with the free sources and the brand DESIGN.md files first; spend paid calls on the specific screens and styles that matter. Reuse `.design/REFERENCES.md` across iterations instead of re-searching.
-
-## Output
-Short: the one-line taste reading, references used (links), directions offered and the one chosen, screenshots, and what was written to memory.
+Keep final output tight: one-line taste read, references used, directions offered + chosen, DOM audit + screenshots verified, and what was logged to taste memory. A turn fails its gate if code shipped before `DESIGN.md`/tokens, fewer than two reference groups were studied, screenshots were shown without Step 6 telemetry + visual checks, or user reactions went unlogged.

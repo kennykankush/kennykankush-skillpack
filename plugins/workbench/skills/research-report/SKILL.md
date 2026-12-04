@@ -1,254 +1,98 @@
 ---
 name: research-report
-description: Run a deep research dive on any topic and either produce a polished Quarto HTML report (official mode — files written to research/<umbrella>/<title>/) or reply with structured findings inline (scan mode — no files). Use when the user invokes /research-report, $workbench:research-report, /workbench:research, /workbench:scan, or says "research X for me", "do a deep dive on X", "give me a quick read on X", "what's the state of X", "scan X for me", "write up findings on X". Covers maximum surface area across web, Reddit, GitHub, ProductHunt, docs, papers, and any other available sources. Always converges output to exactly notes.md + report.html (official mode) or a structured chat reply (scan mode). Never proliferates files.
+description: >-
+  Run a multi-source deep dive and converge into either a self-contained Quarto HTML
+  report (official mode: notes.md + report.html in research/<umbrella>/<title>/) or an
+  inline structured brief (scan mode). Use for /research-report, /workbench:research,
+  /workbench:scan, "research X", "deep dive on X", or "scan X".
 compatibility: Official mode requires bash, curl, and Quarto (auto-bootstrapped on macOS/Linux); scan mode has no local binary dependencies
 ---
 
-# research-report
+# Research Report — Multi-Source Deep Dive (Official & Scan Modes)
 
-Two-mode research workflow. Same engine, two output destinations.
+Two-mode deep research engine that fans out across live primary and practitioner sources, stress-tests findings with counter-evidence, and converges cleanly without file sprawl.
 
-## When to use
+> **External access notice:** This skill queries live external sources (web search, page fetches, docs, papers, GitHub, Reddit/X/MCP connectors when installed). Never put private credentials, unpublished client names, or confidential repo code into external search queries.
 
-Trigger on:
-- `/research-report official <topic>` / `/research-report scan <topic>` — Antigravity (`agy`) & universal `.agents`
-- `$workbench:research-report official <topic>` / `$workbench:research-report scan <topic>` — Codex
-- `/workbench:research <topic>` / `/workbench:scan <topic>` — Claude Code
-- Natural language: "research X", "deep dive on Y", "give me a quick read on Z", "scan W", "what's the state of V", "write up findings on U"
+## When to use / decline
 
-Skip when:
-- Quick fact lookup → use the host's web search tool directly
-- Single-link extraction → fetch the page directly
-- Code question about a known library → use docs lookup
-- Anything where the answer is one paragraph → just answer inline
+Use on `/research-report [official|scan] <topic>`, `$workbench:research-report`, `/workbench:research`, `/workbench:scan`, or natural requests like "research X", "deep dive on Y", "scan Z", "what's the state of V".
 
-## The two modes
+Decline and route cleanly when:
+- **Quick in-conversation reality check** (no report ceremony) → `scour`.
+- **Committed, agent-readable Markdown freeze inside the repo** → `immortalise`.
+- **Single-fact lookup or one-paragraph answer** → answer directly with web/docs tools.
 
-### Official mode (`/workbench:research`)
+## Two Modes & Convergence Rule
 
-Full pipeline: research, write notes, synthesize report, render HTML, open in browser.
+- **Official mode (`research`):** Produces **exactly two top-level deliverables** under `<project-root>/research/<umbrella>/<slug>/` (with `/research` ensured in `.gitignore`):
+  - `notes.md` — single consolidated raw evidence dump (links, quotes, data, caveats)
+  - `report.html` — self-contained rendered Quarto HTML report
+  - `.build/` — hidden build artifacts (`report.qmd`, `_quarto.yml`, `styles.scss`, cache)
+- **Scan mode (`scan`):** Writes **zero files**. Replies inline with: `## Key findings` (punchlines with evidence tier), `## Counter-evidence & tradeoffs`, `## Sources` (links + why relevant), `## Gaps / unchecked`, and a **dual promotion offer**: *"Freeze as committed repo Markdown (`immortalise`) or render as a polished browser report (`official`)?"*
 
-End state: exactly two files in `research/<umbrella>/<title>/`:
-- `notes.md` — consolidated raw research dump (one file even if many sources covered)
-- `report.html` — polished, designed, render-ready
+**Project root:** Resolve via `git rev-parse --show-toplevel 2>/dev/null` (fallback: current directory, or `~/research-reports/<umbrella>/<slug>/` if invoked from `$HOME`).
 
-Hidden in `.build/` subdirectory: `report.qmd` source, quarto cache. Never visible to user.
+**Umbrella domains:** `marketing` · `uiux` · `engineering` · `product` · `design` · `ml` · `ops` · `legal` · `competitive` · `research-meta` (fallback). Pick the closest match; ask only if genuinely ambiguous.
 
-### Scan mode (`/workbench:scan`)
-
-No files. Replies in chat with structured markdown:
-
-```markdown
-## Key findings
-- Bullet 1 (the punchline, not the setup)
-- Bullet 2
-- Bullet 3
-
-## Sources
-- [Link with one-liner of why it's relevant]
-- [Link with one-liner of why it's relevant]
-
-## Caveats / what I didn't check
-- Honest one-liner about gaps
-
----
-*Want me to save this as an official research report? Reply yes and I'll promote.*
-```
-
-If user confirms, transition to official mode using the same findings (write `notes.md`, synthesize `report.qmd`, render).
-
-## The convergence rule (official mode)
-
-Final state, no exceptions:
-
-```
-<project-root>/research/<umbrella>/<title>/
-  notes.md          ← single consolidated raw dump
-  report.html       ← rendered polished read
-  .build/           ← hidden: qmd source, cache (gitignored)
-```
-
-Title = lowercase-kebab-case slug from the topic. "Replaydeck Reddit Positioning" → `replaydeck-reddit-positioning`.
-
-If the project has a `.gitignore`, ensure `/research` is in it. Add it if missing.
-
-## Umbrella domains
-
-Pick the closest match. If two could fit, ask the user. If none fit, ask them to add a new one to this list.
-
-| Umbrella | When to use |
-|---|---|
-| `marketing` | Competitive analysis, positioning, channel research, audience mapping, launch planning |
-| `uiux` | UI patterns, design references, interaction studies, accessibility, design system research |
-| `engineering` | Library evaluation, architecture choices, build tooling, infra, framework comparison |
-| `product` | Feature scope, user needs, market sizing, pricing |
-| `design` | Brand, visual systems, typography, iconography, motion |
-| `ml` | Model evaluation, datasets, papers, benchmarks |
-| `ops` | Deployment, monitoring, performance, scaling, oncall |
-| `legal` | IP, licensing, ToS, compliance, GDPR |
-| `competitive` | Direct competitor deep-dives across categories |
-| `research-meta` | Fallback when no other category fits |
+**Re-runs:** If `research/<umbrella>/<slug>/` already exists, ask whether to **update** (append a new dated section to `notes.md`, update `report.qmd`, re-render) or **replace** (move old folder to `.archive-<timestamp>/` first).
 
 ## Workflow
 
-### Phase 0: Bootstrap (official mode only)
+### 1. Plan & partition lanes (state in 2–3 lines, then start)
 
-Run `scripts/bootstrap.sh` from this skill's directory. It checks for Quarto at `~/.local/share/quarto/bin/quarto` and installs if missing. Skip silently if already installed.
+Parse topic, umbrella, and lowercase kebab-case slug (~3–6 words). Partition research into **2–4 non-overlapping source lanes** so coverage is wide without duplicate queries:
+- **Lane A — Primary ground truth:** official specs, docs, release notes, papers (arXiv), repos, benchmarks.
+- **Lane B — Practitioner reality:** production post-mortems, engineering blogs, GitHub issues, Reddit/X/HN field reports.
+- **Lane C — Disconfirming & failure cases (mandatory):** actively search for *rebuttals, failed migrations, regressions, hidden costs, and limitations* so the report never becomes confirmation-bias advocacy.
 
-> **Portability constraint — do not regress.** The template at `templates/_quarto.yml` and `templates/report.qmd` both set `embed-resources: true`. This is required: the rendered `report.html` is a single self-contained file (CSS, JS, fonts, images all inlined as base64). Without this, Quarto produces `report.html` plus a sibling `report_files/` directory of assets — and the moment the user shares just the HTML over chat, email, or any single-file channel, every stylesheet and script 404s on the recipient's machine. If you ever modify the template format block, keep `embed-resources: true`. To verify after a render: `grep -cE '(src|href)="https?://' report.html` should return `0` (or only return content links, not asset deps).
+### 2. Fan out in parallel (where supported)
 
-### Phase 1: Plan
+When the host supports subagents or parallel workflows, dispatch the source lanes concurrently — each returning raw receipts (dates, exact numbers, direct quotes, URLs, and rate-limit/paywall caveats) into one consolidated pass. On single-agent hosts, run lanes sequentially.
 
-1. Parse the topic from `$ARGUMENTS` when invoked through a Claude command, or from the user's current message when invoked in Codex or natural language.
-2. Pick the umbrella domain. Ask if ambiguous.
-3. Slugify the title: lowercase, kebab-case, no special chars, ~3–6 words max.
-4. Decide which sources to cover based on the topic. Examples:
-   - Marketing/competitive → Reddit (if Reddit MCP available), web search, ProductHunt, IndieHackers, HackerNews
-   - Engineering → GitHub, npm/PyPI/crates, package docs, web search
-   - UIUX → web search, Mobbin/Dribbble references, design blogs
-   - ML → arXiv, paperswithcode, GitHub, web search
-   - Always include web search as a baseline
-5. State the plan to the user in 2–3 sentences before starting (umbrella, slug, sources). Don't ask permission unless ambiguous — just proceed.
+Tag findings by **Source Credibility Tier**:
+- **Tier 1 (Primary / Measured):** specs, source code, release notes, reproduced benchmarks, primary datasets.
+- **Tier 2 (Practitioner Field):** maintainer threads, production migration post-mortems, named engineering write-ups.
+- **Tier 3 (Secondary / Social):** Reddit/X anecdotes, SEO blogs, vendor marketing — useful as directional signal, never allowed to overrule Tier 1.
 
-### Phase 2: Research (maximum surface area)
+If a Reddit MCP is used, pace sequential calls (~7s apart, <= 10 req/min) with targeted questions.
 
-For each source, use the appropriate tool. Be exhaustive — depth before breadth. Capture:
-- Primary findings (what you actually learned)
-- Quotes with attribution
-- Direct links to sources
-- Numerical data where available (engagement, dates, counts)
-- Caveats (rate limits hit, paywalls, sources missed)
+### 3. Bootstrap, scaffold & consolidate (official mode only)
 
-If a Reddit MCP is available and the topic is Reddit-relevant: respect the 10 req/min rate limit (7-second pacing), sequential calls only, plan each call with a specific question.
+Run the bundled scripts relative to this skill directory (each exits `0` on success, prints output paths to stdout, and prints diagnostics to stderr):
+1. `bash scripts/bootstrap.sh` — verifies Quarto in `PATH` or `~/.local/share/quarto/bin/quarto` (auto-installs pinned macOS/Linux release if missing).
+2. `bash scripts/new.sh <umbrella> <slug> [project-root]` — creates `research/<umbrella>/<slug>/.build/`, copies templates (`_quarto.yml`, `styles.scss`, `report.qmd`), stubs `notes.md`, appends `/research` to `.gitignore` if absent, and prints the created folder path to stdout.
+3. Populate `notes.md` with one generous raw-data section per source lane (dates, links, quotes, exact figures, and unchecked gaps).
 
-When parallel reporter agents become available (Phase 2 of skill development), dispatch them here. For now, do the research inline.
+### 4. Synthesize `.build/report.qmd` (official mode only)
 
-### Phase 3: Consolidate (official mode)
+Populate the template sections relevant to the topic: metadata strip, 3–5 sentence executive summary + `.callout-tip` bottom line, 3–4 `.stat-grid` headline cards, brief methodology, themed findings (tables, `.bar-chart`, Mermaid `flowchart`/`graph`/`gantt`, `.callout-warning` for risks/counter-evidence, `<span class="badge badge-...">`), concrete recommendations, and `.methodology` query log.
 
-Run `scripts/new.sh <umbrella> <slug>`. This:
-1. Creates `research/<umbrella>/<slug>/.build/`
-2. Copies templates (`_quarto.yml`, `styles.scss`, `report.qmd`) into `.build/`
-3. Stubs `notes.md` at the top level
-4. Adds `/research` to project `.gitignore` if missing
+**Prose calibration:** Zero emojis. Write direct, **evidence-calibrated prose** — assertive where Tier 1 receipts are solid, explicitly bounded where data is thin, noisy, or contested. Never dress weak anecdotes up in fake executive certainty.
 
-Fill in `notes.md` with the structure:
+### 5. Render & verify portability (official mode only)
 
-```markdown
-# Research notes — <Topic Title>
+Run `bash scripts/render.sh <umbrella> <slug> [project-root]`, which renders `.build/report.qmd`, moves output to `research/<umbrella>/<slug>/report.html`, prints that path to stdout, and opens it on desktop OSes. Surface exact Quarto error lines if render fails.
 
-> Raw data dump, blog format. Source for the polished report.
+> **Portability invariant:** Keep `embed-resources: true` in `templates/_quarto.yml` and `templates/report.qmd` so CSS/JS/images inline into one shareable `report.html` (no broken sibling `report_files/`). Note: `render.sh` prints a `Portability warning` to stderr (while exiting `0`) whenever `report.html` contains any `href="https://..."` link — the default templates include one external `inter.css` font stylesheet link (`rsms.me/inter/inter.css`), so ignore that known font link and verify only that no local `report_files/` directory or unbundled scripts/charts leaked out.
 
-**Date:** YYYY-MM-DD
-**Umbrella:** <umbrella>
-**Sources covered:** <list>
+## Totality Mode (Omni Pointer)
 
----
+When the ask is totality-shaped (*"the totality of X"*, *"map the full surface area"*, *"what am I blindspotted on"*, *"exhaustively"*), load sibling `totality` and let its doctrine own the spine: anchored external taxonomy diffs, rotated generators, Orange-Rule recursion, mandatory Niche Shelf, visible tree with statuses + residual bucket, and selective-action guidance. Official mode renders the tree as `report.html`; scan mode returns it inline.
 
-## From <source 1>
+## Gotchas
 
-[everything found from this source — links, quotes, raw data, screenshots referenced]
+- **Confirmation-bias decks:** A report with 12 praising links and zero searched failure cases is marketing, not research. Lane C (disconfirming search) is mandatory before synthesis.
+- **Tier flattening:** Quoting a vendor blog or single Reddit comment alongside a benchmark paper without separating credibility tiers misleads the decision-maker.
+- **Confident tone laundering:** "Declarative tone" easily turns unverified hype into authoritative-sounding sentences — tie claim strength strictly to evidence tier.
+- **Broken single-file HTML:** Dropping `embed-resources: true` silently creates `report_files/` and breaks shared HTML on recipient machines.
+- **File sprawl:** Never leave stray scratch files outside `research/<umbrella>/<slug>/` or commit `/research` into git (use `immortalise` for committed Markdown).
 
-## From <source 2>
+## Quality Gate
 
-[same]
+A run passes only if:
+1. Findings trace to live-fetched sources with explicit credibility tiers and at least one searched counter-evidence / failure-mode check (unchecked gaps named plainly).
+2. Scan mode wrote zero files and offered both `immortalise` and `official` promotion; official mode converged strictly to `notes.md` + self-contained `report.html` (+ hidden `.build/`), verified rendered without errors.
+3. Claims are calibrated to evidence strength — zero fabricated citations, zero emojis, zero leaked confidential inputs.
 
-...
-```
-
-One section per source. Be generous with raw data — this is the source of truth for the report.
-
-### Phase 4: Synthesize (official mode)
-
-Edit `.build/report.qmd`. The template provides:
-- Frontmatter (theme, layout, TOC config)
-- Section scaffolds you fill in
-- Visual primitives (badges, stat-grid, bar-chart, callouts)
-
-Sections to populate, adapting to the topic:
-
-1. **Report metadata strip** — window, sources, method, author
-2. **Executive summary** — 3–5 sentence overview, then a `.callout-tip` with the one-line recommendation
-3. **Headline numbers** — 3–4 stat cards in a `.stat-grid` (the most important numbers)
-4. **Methodology** — short paragraph: window, sources, queries
-5. **Findings sections** — one section per major finding theme. Use:
-   - Markdown tables for comparison data
-   - `.bar-chart` for engagement/score comparisons
-   - Mermaid diagrams (`flowchart`, `gantt`, `graph`) for flows and timelines
-   - `.callout-warning` / `.callout-important` for risks
-   - `.callout-tip` / `.callout-note` for opportunities
-   - `<span class="badge badge-...">` for status labels (avoid/wait/medium/post/clean/blocked)
-6. **Recommendations / action plan** — concrete steps with timing
-7. **Methodology notes** — `.methodology` block with detailed query log
-
-Design rules:
-- **No emojis.** Use text labels, badges, and styled spans only.
-- Confident, declarative tone. Past tense for what was found, present for recommendations.
-- Tables are first-class data viz. Use them generously.
-- Mermaid for any graph/flow/timeline.
-- Keep paragraphs tight; favor lists when there are >3 items.
-
-### Phase 5: Render (official mode)
-
-Run `scripts/render.sh <umbrella> <slug>`. This:
-1. Runs `quarto render` on `.build/report.qmd`
-2. Moves the output to `research/<umbrella>/<slug>/report.html` (top level of project)
-3. Opens `report.html` in the default browser
-
-If render fails, surface the error to the user with the relevant lines.
-
-### Phase 6: Reply (scan mode only)
-
-Skip Phases 3–5 entirely. Reply in chat with the structured markdown shown above. End with the promote prompt.
-
-## Project root detection
-
-Use the current working directory's git root if present:
-
-```bash
-git rev-parse --show-toplevel 2>/dev/null
-```
-
-Otherwise use the current directory. If neither makes sense (e.g., in `~`), ask the user where to save, or default to `~/research-reports/<umbrella>/<title>/`.
-
-## Re-runs
-
-If `research/<umbrella>/<slug>/` already exists, ask: "This research project exists. Update it (re-render with new findings appended) or replace (start fresh)?"
-
-For updates: append to `notes.md` under a new dated section, update `report.qmd`, re-render.
-For replaces: archive the old folder to `.archive-<timestamp>/` first, then start fresh.
-
-## Templates and scripts
-
-All assets live in this skill's directory:
-
-```
-skills/research-report/
-  templates/
-    _quarto.yml         ← Quarto config (theme, TOC, layout)
-    styles.scss         ← Typography, badges, bar-chart, callouts
-    report.qmd          ← Section scaffolding for the report
-  scripts/
-    bootstrap.sh        ← Verify/install Quarto
-    new.sh              ← Scaffold a new research project folder
-    render.sh           ← quarto render + open
-```
-
-## Scope guards
-
-- **Never write files in scan mode** unless the user confirms promotion.
-- **Never proliferate beyond `notes.md` + `report.html`** at the top level of the topic folder.
-- **Never put files outside `research/<umbrella>/<title>/`** (no top-level scratch files).
-- **Never commit research** — `/research` is gitignored automatically.
-- **Always use existing umbrella domains** unless the user explicitly adds a new one.
-
-## Totality Mode — the omni pointer
-
-When the topic is totality-shaped ("the totality of X", "map the full surface area",
-"what am I blindspotted on", "everything X encompasses"), load the sibling `totality`
-skill and let its doctrine set the report's spine: the enumerated tree IS the
-deliverable (wings/branches/leaves with live/dormant/niche statuses), anchored against
-official exhaustive taxonomies (diffed, not vibed), with the niche shelf, the residual
-bucket, and the audit line as mandatory sections, ending in selective-action guidance —
-never an implied infinite todo. Kernel in a pinch: ANCHOR, ROTATE generators,
-ORANGE-RULE recursion, NICHE shelf, SHOW the tree. Official mode presses the map as the
-report; scan mode returns the tree inline.
+If counter-evidence was skipped or render failed, patch and re-verify before delivering.

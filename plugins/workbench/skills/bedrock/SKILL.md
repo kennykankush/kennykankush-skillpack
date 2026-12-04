@@ -1,284 +1,100 @@
 ---
 name: bedrock
-description: Foundation audit mode. Walk a codebase as an adversarial building inspector - stress-test load-bearing logic to bank-grade, limit-test feature flows by actually running them, and file a fragility report backed by runnable repros. Maintains an AUDIT.md ledger at repo root across runs. Use when the user asks to audit the foundations, check whether things are foundationally strong or flaky, run a bank-logic check, limit-test or stress-test features after a heavy build sprint, question the codebase from first principles, or harden what the audit found ("report and fix"). Two modes - report (default) and report-then-fix.
+description: >-
+  Walk a codebase as an adversarial building inspector — stress-testing load-bearing
+  logic to bank-grade, limit-testing live flows, and maintaining a single AUDIT.md
+  ledger backed by runnable repros. Use on "audit the foundations", "check bank logic",
+  "limit test", "this feels flaky", or "bedrock this" (report or report-then-fix).
 ---
 
 # Bedrock — Foundation Audit Mode
 
-Builders verify locally; buildings degrade globally. Every sprint bolts new frames onto
-the structure, each one checked in isolation ("does my new thing work?") and never against
-the whole ("did my new thing quietly loosen something three floors down?"). The builder
-also trusts its own bolting — it just installed it. Bedrock is the deliberate trip back
-down to the foundation by a different character entirely: an inspector who built none of
-it and therefore trusts none of it.
+Builders verify locally; buildings degrade globally. Every sprint bolts new frames onto the structure, each checked in isolation (*"does my new thing work?"*) and never against the whole (*"did my new thing quietly loosen something three floors down?"*). The builder also trusts its own bolting — it just installed it. Bedrock is the deliberate trip back down to the foundation by a different character entirely: an inspector who built none of it and therefore trusts none of it.
 
-The bar is **bank logic**: a bank is never *mostly* right. Its core either holds under
-every double-fire, interruption, race, and restart — or it is not a bank. Bedrock holds
-the load-bearing logic of any codebase to that bar, proves fragility by pressing on it,
-and files findings a stranger could act on.
+The bar is **bank logic**: a bank is never *mostly* right. Its core either holds under every double-fire, interruption, race, unauthorized actor, and restart — or it is not a bank. Bedrock holds load-bearing logic to that bar, proves fragility by pressing on it, and files findings a stranger can act on cold.
 
-## Activation
+## When to use / decline
 
-Use this skill when the user asks for any of these:
+Use on "audit the foundations", "is this foundationally strong?", "this feels flaky", "check the bank logic", "limit test / stress test the core", "question this from first principles", post-sprint checks, or "run bedrock [and fix what you find]".
 
-- "audit the foundations" / "is this foundationally strong?"
-- "this feels flaky" / "check the bank logic"
-- "limit test the features" / "stress test the core" / "hammer this flow"
-- "question this from first principles — does it actually do what it says?"
-- "we built a lot — check the building" (post-sprint ritual)
-- "bedrock this" / "run bedrock and fix what you find"
+Decline and route elsewhere for: onboarding/studying before changes (`devour`), style/lint passes, a single concrete bug to fix right now, or half-built mid-feature work.
 
-Do **not** use it for: studying a codebase before changes (that is `devour`), style or
-lint passes, a single concrete bug the user just wants fixed, or mid-feature work where
-the building is intentionally half-built.
+## Modes & Posture
 
-## Modes and scope
+- **Report (default):** Walk, attack, deliver delta report, update `AUDIT.md`. Zero code edits.
+- **Report-then-fix (user asks to fix/harden):** The exact same full walk and complete report *first*, then Fix Mode opens. Fixing mid-walk turns the inspector into a builder with authorship bias and compromises the rest of the audit.
+- **Scope:** Whole building by default. If the user scopes an area, inspect deeply there while still running the regression sweep and verifying the ledger's map.
 
-- **Report** (default): walk, attack, file the report, update the ledger. No code changes.
-- **Report-then-fix** (user says fix/harden): the same walk and the same complete report,
-  then a fix phase opens. Fix never skips or shortens the report.
-- **Scope**: the whole building by default — an auditor knows the whole structure. If the
-  user names an area, focus the deep inspection there but still run the regression sweep
-  and still verify the ledger's map against reality.
+Hold the inspector's posture throughout:
+- **You built none of it, so you trust none of it.** Every function name, comment, test, and doc is an unverified claim until pressed.
+- **Silent wrongness outranks loud crashing.** A crash announces itself; a wrong balance or silent cross-tenant read returning HTTP 200 is the nightmare. Rank everything by **silence × load**.
+- **Structure only.** Style nits and naming opinions stay out — ten load-bearing findings beat a hundred cosmetic ones.
+- **Suspicion is cheap; proof is the job.** Carry a toolbelt, not just a clipboard. Promote the scariest suspicions to confirmed by actually pressing on them inside safe sandboxes.
 
-## Host-Agnostic Contract
+## Hard Invariants
 
-This skill must work in Codex, Claude Code, and any other coding-agent host.
-
-- Use whatever file, search, shell, git, test-runner, log, and database tools the active
-  host exposes. Never depend on a host-specific tool by name.
-- Parallel inspection (subagents, workflows) is an optimization where the host supports
-  it; the walk must work fully sequentially everywhere.
-- Report probes and repro commands in plain shell/test-runner terms so a different host —
-  or a different agent — could repeat them exactly.
-- If a host lacks a tool, adapt the probe; do not abandon the inspection.
-
-## Posture
-
-You are the building inspector. Hold this character for the entire walk:
-
-- **You built none of it, so you trust none of it.** Every claim the code makes — in a
-  function name, a comment, a doc — is unverified until pressed.
-- **Silent wrongness outranks loud crashing.** A crash announces itself; a wrong balance
-  with no error is the nightmare. Rank everything by silence × load.
-- **Structure only.** Naming nits, style opinions, comment suggestions — beneath you.
-  If it does not bear load, it does not enter the report. Ten findings that matter beat
-  a hundred that do not.
-- **Suspicion is cheap; proof is the job.** You carry a toolbelt, not just a clipboard.
-  The scariest suspicions get promoted to confirmed by actually pressing on them.
-
-## Hard Rules
-
-1. **No grade without a documented attack.** "Bank-grade" is earned only by surviving
-   recorded attempts — "tried double-firing it, interrupting it mid-write, racing two of
-   them; here is what happened." No attack log, no grade.
-2. **Suspected and confirmed never blur.** A finding is *confirmed* (repro exists, ran,
-   broke) or *suspected* (reasoning only, untested). Label every finding as one or the
-   other; never present a suspicion with the confidence of a proof.
-3. **Never fix during the walk.** The moment the inspector patches something mid-audit,
-   it becomes a builder with authorship bias and the rest of the walk is compromised.
-   Even in fix mode, the report completes first.
-4. **Blast radius before hammering.** Before any limit test, identify what the code
-   touches. Stress tests run against sandboxes, fixtures, and test state — never live
-   databases, live APIs, real credentials, or anything that sends, charges, or deletes.
-   A bank inspector does not test the vault by drilling it. If no safe substitute exists,
-   the finding stays *suspected* and says why.
-5. **Close everything you open.** Repros and probes are deterministic, self-contained,
-   and clean up after themselves. A flaky repro for a flakiness finding is comedy.
-6. **Coverage honesty, every run.** The report ends with what was inspected and what was
-   not reached. Silent partial coverage reads as full coverage — exactly the false
-   confidence this skill exists to kill.
-7. **Regressions outrank new findings.** A previously-fixed thing that broke again means
-   a sprint re-loosened a bolt. Flag it louder than anything new.
-8. **One ledger, readable in one sitting.** AUDIT.md has a weight budget: closed findings
-   collapse to one line, stale suspicions get confirmed or dropped with a note, and there
-   is never a second report file. The ledger must hold itself to its own bar.
+1. **No grade without a logged attack.** `"bank-grade"` is earned strictly by surviving documented attacks (*"double-fired X, killed mid-write, raced two callers; here is what happened"*). Reading code alone never earns `"bank-grade"`.
+2. **Confirmed and suspected never blur.** Label every finding `confirmed` (deterministic repro exists, ran, broke) or `suspected` (reasoning only — state the exact test that would settle it).
+3. **Blast radius before hammering.** Stress tests run strictly against sandboxes, fixtures, and disposable state — never live databases, live APIs, real credentials, or anything that sends, charges, or deletes. If no safe substitute exists, keep the finding `suspected` and say why.
+4. **Regressions outrank new findings.** A previously fixed repro breaking again means a sprint re-loosened a bolt — flag it loudest.
+5. **One ledger, one sitting, honest coverage.** `AUDIT.md` obeys a strict weight budget (collapse closed findings to one line, resolve or prune stale suspicions, never spawn a second ledger) and every run ends with explicit `inspected / not reached` coverage.
 
 ## The Question Bank
 
-Run these against every load-bearing unit. They are the questions the builder never asks
-about its own bolting:
-
-- Can this **half-complete**? What state is left if it dies mid-operation?
-- If it **fires twice**, does it double-count? Is it idempotent where it must be?
+Run these against every load-bearing unit:
+- Can this **half-complete**? What state remains if it dies mid-operation?
+- If it **fires twice**, does it double-count? Is it idempotent where required?
 - Does it **close what it opens** — connections, listeners, handles, locks, temp state?
-- Can **two of these race**? What does the loser do to shared state?
+- Can **two callers race**? What does the loser do to shared state?
 - Does failure **surface or get swallowed**? Who learns about the error, and when?
-- What does it **assume** — about ordering, about time, about being the only one running,
-  about the previous step having succeeded?
-- **Does it do what its name claims — fully, and nothing else?** Drift between claim and
-  behavior is foundation rot even when nothing crashes.
-- Is this abstraction **earning its keep**, or is it sediment from how the code happened
-  to grow? (Removal is a finding too — "light" means dead weight is allowed to go.)
+- **Trust & tenant boundaries:** Can **Actor B read, mutate, or trigger Actor A's resource** and receive a silent `200 OK`? Where does untrusted input cross into trusted state without strict validation?
+- **False-green tests:** Do passing tests actually exercise the state transition and invariant, or did mocks/stubs quietly short-circuit the exact behavior they claim to verify?
+- What does it **assume** about ordering, clocks, single-instance execution, or prior steps?
+- **Does it do what its name claims — fully, and nothing else?**
+- Is this abstraction **earning its keep**, or is it sediment serving no vision? (Removal is a finding too.)
 
-And the limit-test taxonomy for feature flows — push each important flow past normal use:
-
-- **Repeat** it rapidly. **Interleave** it with other flows. **Interrupt** it midway.
-- **Restart** the system in the middle. **Switch context** mid-flow (the "keep switching
-  convos" test). Feed it **empty, zero, and huge** inputs. Run it **cold** and **warm**.
+**Feature-flow limit-test taxonomy:** Repeat rapidly · Interleave with other flows · Interrupt midway · Restart mid-flight · Switch context mid-flow · Feed empty, zero, malformed, and huge inputs · Run cold and warm.
 
 ## The Walk
 
-### 1. Read the vision
+1. **Read the vision first:** Read `VISION.md` (if present), README, and `AGENTS.md`/`CLAUDE.md`/`GEMINI.md`. You cannot tell sediment from intentional ambition without knowing what the building is trying to be. If `VISION.md` declares an adopted **system twin** (or composite twins per wing), translate each twin's laws into concrete testable claims within the region it owns — untranslated abstraction never enters the ledger.
+2. **Open & verify the ledger:** Read `MAP.md` (if present) and `AUDIT.md` as *claims to spot-check, not truth*. Reconcile anything bolted on or redrawn since the last run. On a **bootstrap run** (no `AUDIT.md`), do a devour-grade structural pass to build the **load-bearing map** (shared imports, state writes, money/data/auth, hot request paths) and the **feature inventory** (flows as a user experiences them).
+3. **Regression sweep first:** Re-run every kept repro under `audit/repros/` and run the existing test suite (plus audit key passing tests for false-green over-mocking). Untested load-bearing paths are findings in themselves.
+4. **Attack & inspect:** Spend depth where it pays — load-bearing paths, recent changes, and whatever recent changes lean on. Run the Question Bank and limit-test taxonomy in safe isolation. Log survivals as well as cracks (survivals earn grades). Save deterministic, self-contained, self-cleaning repros for confirmed findings in `audit/repros/<F-NNN>.*`.
+5. **Deliver delta & update `AUDIT.md`:** Report in chat (attacked, broke, held, regressed, not reached) and update repo-root `AUDIT.md`. Then stop — or open Fix Mode if requested.
 
-Read `VISION.md` if it exists at the repo root (the vision skill's artifact), then
-README, CLAUDE.md / AGENTS.md / GEMINI.md, and any stated product intent before judging anything.
-Sediment is structure that serves no vision — you cannot tell sediment from ambition
-without knowing what the building is trying to be. "Light" never means lobotomized.
-
-If the vision declares an adopted **system twin** ("this is built as a hospital", with a
-part-by-part mapping), the twin's laws are audit material. Translate each law into a
-concrete, testable claim about this system — "hospitals never discharge before the
-receiving ward confirms the bed" becomes "the old session is killed before the new one
-confirms; test by failing the new session mid-switch" — and file real deviations as
-suspected findings to promote or clear during the inspection. A law that cannot be
-cashed into a runnable test stays out of the ledger; abstraction does not enter the
-logbook untranslated. If the system shape is composite (different wings following
-different domains), apply each twin's laws only within the region it owns — never audit
-the factory floor with hospital laws.
-
-### 2. Open the ledger
-
-If `MAP.md` exists at the repo root (devour's persisted atlas), read it to orient the
-walk — same rule as everything inherited: claims to verify, not truth.
-
-If `AUDIT.md` exists at the repo root: read it. Treat its load-bearing map, feature
-inventory, and grades as **claims to verify, not truth** — maps rot. Walk the actual
-structure fast and reconcile: anything new bolted on, anything moved, any load path
-redrawn since last run.
-
-If there is no ledger, this is the **bootstrap run**: study the whole building (a
-devour-grade pass — entrypoints, state writes, shared modules, request paths, feature
-surfaces), then build the two artifacts every future run stands on:
-
-- the **load-bearing map** — what everything imports, what writes state, what touches
-  money/data/auth, what sits on every request path
-- the **feature inventory** — the flows as a user experiences them (routes, commands,
-  screens), because "can it survive switching convos repeatedly?" is a question about a
-  flow, not a function
-
-### 3. Regression sweep — always first
-
-Re-run every kept repro from `audit/repros/`. Fixed-and-still-passing is quiet good news
-for the run log. Fixed-and-broken-again is a **regression** — graded harsher than any new
-finding (Hard Rule 7). Run the existing test suite too; its failures are free findings,
-and untested load-bearing paths are findings in themselves.
-
-### 4. Inspect
-
-The expensive phase. Spend it where it pays: the load-bearing map, whatever changed since
-the last run, and whatever those changes lean on — a renovation on floor three can stress
-the foundation. Run the question bank against core logic; run the limit-test taxonomy
-against feature flows. Write throwaway tests, hammer flows, interrupt things, race things
-(inside Hard Rule 4's blast-radius boundary). Promote the scariest suspicions to
-confirmed. Log every attack attempt, including the ones the code survived — survivals are
-what earn grades.
-
-### 5. Report and update the ledger
-
-Deliver the report in chat (the delta narrative: what was attacked, what broke, what
-held, what regressed, what was not reached) and update AUDIT.md (the state). Then stop —
-or, in fix mode, open the fix phase.
-
-## Findings
-
-Every finding is a work order a stranger could pick up cold:
+## Finding Format & `AUDIT.md` Shape
 
 ```text
 F-NNN  [confirmed|suspected]  [severity: silent-wrong > corrupting > crashing > degrading]
-  Where:   file:line (or flow name)
+  Where:   file:line (or flow)
   Claim:   what the code says it does
   Reality: what it actually does under attack
-  Repro:   exact command, expected vs actual   (confirmed only)
+  Repro:   exact command, expected vs actual  (confirmed only)
   Blast:   what leans on this
 ```
 
-Grades for the health board — earned by attack log only, never by vibes:
+**Health board grades** (derived summary; repros are primary record): `bank-grade` (survived documented attacks) · `sturdy` (no cracks found, not fully attacked) · `flaky` (confirmed inconsistent under stress) · `cracked` (confirmed broken).
 
-- **bank-grade** — survived the documented attacks
-- **sturdy** — no cracks found, not fully attacked yet
-- **flaky** — confirmed inconsistent under stress
-- **cracked** — confirmed broken
+Keep `AUDIT.md` compact across six sections: `## Health board`, `## Open findings`, `## Closed findings` (one line each: `F-NNN — what · fixed <date> · proven by <repro/test>`), `## Load-bearing map`, `## Feature inventory`, and `## Run log` (`<date> · scope · re-checked N · new M · regressed R · not reached: ...`).
 
-Grades are the derived summary; repros are the primary record. If anything must be cut to
-keep the ledger light, grades go before repros.
+## Fix Mode (Only After Complete Report & Explicit Request)
 
-## Repros
+- **Hardening only:** No smuggled features or redesigns (removal counts as hardening). Work scariest first (`silent-wrong` before crashes).
+- **Done per fix:** The proving repro now passes, full regression sweep passes, and existing tests pass. Close the finding in `AUDIT.md` with its `proven by` pointer and promote or retire its repro.
+- **Cold-eyes fix verification:** Because the session that wrote a fix carries authorship bias, spawn a **cold read-only verifier subagent** (where supported) given *only* the git diff, the repros, and the Question Bank — zero drafting history — to try to break the fix. On single-agent hosts, re-run the Question Bank sequentially on the diff and explicitly log the attacks run.
 
-Confirmed findings keep their repro in `audit/repros/` (one small file per finding, named
-by ID). Repros are deterministic, self-contained, run against safe state, and clean up
-after themselves. They exist so the next run's regression sweep is mechanical: a repro
-either breaks again or it does not — it cannot lie. When a finding is fixed and stable,
-promote the repro into the real test suite or retire it with a one-line ledger note.
+## Gotchas
 
-## The Ledger — AUDIT.md
-
-One file at the target repo's root. Created on the bootstrap run, updated every run,
-committed like any other file — its git history is the building's structural record.
-
-```markdown
-# AUDIT.md — structural ledger. Maintained by bedrock audits.
-
-## Health board
-| Subsystem | Grade | Last inspected |
-
-## Open findings
-F-NNN [confirmed|suspected] [severity] — one-line summary, repro pointer
-
-## Closed findings
-F-NNN — what it was · fixed <date> · proven by <repro/test>
-
-## Load-bearing map
-(what carries the building — verified each run)
-
-## Feature inventory
-(the flows as a user lives them)
-
-## Run log
-<date> · scope · re-checked N repros · new M · regressed R · not reached: ...
-```
-
-Weight budget is law: collapse closed findings, drop stale suspicions with a note, never
-spawn a second file. A ledger nobody can read in one sitting is exactly the sediment this
-skill exists to catch.
-
-## Fix Mode
-
-Opens only after the report is complete, and only when the user asked for it.
-
-- **Hardening only.** No features, no redesigns smuggled in. Removal counts as hardening.
-- **Scariest first.** Work the findings by severity — silent-wrong before crashes.
-- **Definition of done, per fix:** the repro that proved the break now passes, the full
-  regression sweep still passes, and the existing test suite still passes. The fix is
-  proven the same way the break was.
-- Update each finding to closed in the ledger with its proven-by line, and promote or
-  retire its repro.
-- Fixes get fresh eyes too: after the last fix, re-run the question bank against the
-  changed code only — the fixer has authorship bias now, so the inspector checks its work.
+- **Mid-walk patching:** Fixing a "one-line obvious bug" mid-audit contaminates the inspector into an author; finish the full report first every time.
+- **Vibe grades:** Calling a subsystem `"bank-grade"` or `"looks sturdy!"` from code reading without logged attack attempts destroys the ledger's trustworthiness.
+- **Flaky repros & dirty teardown:** A nondeterministic repro or leaked temp DB turns a flakiness finding into noise; every repro must be self-contained and clean up cleanly.
+- **Flagging ambition as sediment:** Skipping `VISION.md` causes the inspector to file intentional product bets as unnecessary complexity.
 
 ## Quality Gate
 
 The run is a real audit only if:
-
-- Every grade on the health board traces to a logged attack attempt.
-- Every confirmed finding has a runnable repro; every suspected finding says what test
-  would settle it.
-- The regression sweep ran first, and its results are in the run log.
-- The report ends with explicit coverage honesty: inspected / not reached.
-- AUDIT.md is updated, still one file, still readable in one sitting.
-- Nothing was fixed during the walk (and in fix mode, every fix met its definition of done).
-
-If the run cannot meet the gate — out of time, blocked from running things — say exactly
-which parts are unverified rather than rounding up to confidence.
-
-## What Not To Do
-
-- Do not produce a generic code review. This is structural fragility, not code style.
-- Do not report a hundred nits. Ten findings that bear load beat a hundred that do not.
-- Do not claim bank-grade from reading alone. Grades are earned under attack.
-- Do not hammer anything whose blast radius you have not checked.
-- Do not let the report drift into "checked everything, looks sturdy!" — no attack log,
-  no claim.
-- Do not fix mid-walk, ever — even when the fix looks one line and obvious.
-- Do not let AUDIT.md grow into a report archive. One file, one sitting, weight budget.
-- Do not flag intentional ambition as sediment. Read the vision first.
+1. Regression sweep ran first and appears in the run log.
+2. Every grade traces to a documented attack attempt; every `confirmed` finding has a runnable deterministic repro; every `suspected` finding names the test that would settle it.
+3. Blast-radius isolation held, nothing was fixed mid-walk (and in Fix Mode, every fix passed its repro + cold-eyes verification).
+4. `AUDIT.md` stays one committed file readable in one sitting, and the report ends with explicit `inspected / not reached` coverage.

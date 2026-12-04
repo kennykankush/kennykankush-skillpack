@@ -17,7 +17,7 @@ Establish intent → understand reality → choose a direction → build → ver
 | Intent | Existing conversation or project vision; `vision` to maintain it when requested | The outcome and important constraints are clear |
 | Understanding | `devour`, `scour`, `research-report`, `totality` | Evidence is sufficient for this decision or change; remaining unknowns are named |
 | Direction | `potential` for inside-out opportunities, `novelty` for outside-in gold standard + leapfrog, `isomorph` for cross-domain structural alternatives, `decide` for choosing | A recommendation or authorized choice has reasons and accepted tradeoffs |
-| Experiment | `probe`, between understanding and commitment as needed | A consequential assumption is tested or explicitly remains unresolved |
+| Experiment | `probe`, between understanding and commitment as needed | A consequential Flip Variable is tested or explicitly remains unresolved |
 | Execution | Normal implementation; `max-prompt` for a separate recipient | The requested behavior exists within the agreed scope |
 | Verification | Relevant tests; `bedrock` for structural audits, `gauntlet` for journey sweeps | Claims match recorded evidence and coverage |
 | Continuity | Maintain affected project artifacts; `immortalise` to freeze research, falsifications, and locked plans into `<project-root>/immortalise/`; `memory-scriber` or `skill-distiller` when requested | The next session or another agent can recover decisions, substantiated evidence, and remaining work |
@@ -30,7 +30,7 @@ whole shape with ordinary investigation, implementation, and verification.
 1. **Enter at the unresolved stage.** Read existing context first. A clear vision, a
    current map, or an already-chosen direction can satisfy a stage without rerunning its skill.
 2. **Choose by the missing answer.** External facts call for research; unknown technical
-   feasibility may call for a probe; an existing defect calls for debugging. Avoid using a
+   feasibility calls for a `probe`; an existing defect calls for debugging. Avoid using a
    broad audit to answer a local question.
 3. **Set the scope and exit before going deep.** Name the question, area, required evidence,
    and relevant limits. Widen only when dependencies or new findings make it necessary;
@@ -42,11 +42,18 @@ whole shape with ordinary investigation, implementation, and verification.
    Publishing, messaging, spending, or other actions need authority covering those actions.
 6. **Respect steering immediately.** "Build that" exits discussion into authorized work;
    "let's think first" pauses implementation. Update the next step without losing the evidence.
-7. **Stay modular.** A standalone skill stops at its own output. Name a helpful next step
-   only when useful; do not auto-enroll the user into a recipe or demand a new invocation
-   when the next stage of an authorized workflow is already clear.
+7. **Stay modular & respect asymmetric chaining.** A standalone skill stops at its own
+   output. User-invoked ceremonies may invoke narrow model-invoked helpers when needed, but
+   never silently chain one heavy user-invoked ceremony into another without user steering.
 8. **Bound rework.** Revisit a decision when new evidence could change it. A failed probe
    returns its result; it does not justify indefinite experiments or quietly expanded scope.
+9. **Cap active skill stacks & verify cold.** Keep active skills per task focused
+   (`1 Primary Spine + <= 2 Targeted Leaves`, max 3 total — stacking 4+ competing skills
+   degrades execution quality). For high-stakes verification (Fix Mode in `bedrock`,
+   both-directions critique in `testament`, visual review in `frontend`, high-stakes `!N`
+   refutation in `novelty`), spawn a **cold-context subagent** with zero authorship history
+   whenever the host supports subagents; fall back cleanly to an isolated sequential pass
+   otherwise.
 
 ## The handoff
 
@@ -57,7 +64,7 @@ is not a mandatory new file, repeated status template, or requirement to fill em
 Outcome and constraints: what we are pursuing; whose priorities govern it
 Established: evidence, source/revision/date where relevant, and what it supports
 Decision: recommendation or actual choice; owner, reasons, and accepted downside
-Unknowns: what remains uncertain; which could change the direction
+Unknowns: what remains uncertain; which Flip Variable could change the direction
 Next: action, completion evidence, scope, and current authorization
 ```
 
@@ -78,7 +85,7 @@ devour → potential → decide → implementation → verification
 - **Discover:** `potential` returns supported opportunities with benefit, ongoing burden,
   opportunity cost, and a smaller alternative. Hand those forward rather than rereading the repo.
 - **Choose:** `decide` compares the credible options. Use `probe` only for an answerable
-  uncertainty that could change the recommendation. Return its evidence to the choice.
+  Flip Variable that could switch the winner. Return its evidence to the choice.
 - **Execute:** build when authorized. If only exploration was requested, stop at the
   recommendation. Use `max-prompt` if the user wants a handoff instead of execution here.
 - **Verify:** run relevant checks. Use `gauntlet` when proving the complete journey is in
@@ -89,9 +96,9 @@ devour → potential → decide → implementation → verification
 ## Recipe 2 — Give a new idea a workable shape
 
 ```text
-exploration → isomorph / scour as needed → decide → vision → first implementation
-                                           ↕
-                                         probe
+exploration → isomorph / novelty / scour as needed → decide → vision → first implementation
+                                                      ↕
+                                                    probe
 ```
 
 - **Enter:** an idea lacks a settled shape. Start from the user's spark and desired
@@ -117,8 +124,9 @@ targeted orientation / devour refresh → bedrock → authorized fixes → verif
   skip a fresh devour when the audit already has adequate context.
 - **Inspect:** bedrock owns its attack log, findings, and report-before-fix discipline.
   Report-only requests end there. A request to audit and fix continues into the fixes.
-- **Verify:** rerun the reproductions and relevant regression checks. Add a `gauntlet` only
-  when the requested journey or newly discovered interactions warrant it.
+- **Verify:** rerun the reproductions, relevant regression checks, and cold-eyes fix
+  verification. Add a `gauntlet` only when the requested journey or newly discovered
+  interactions warrant it.
 - **Leave behind:** closed or open findings with evidence, retained reproducible cases,
   and an honest statement of coverage. Do not manufacture a second ledger for the same defects.
 
@@ -130,7 +138,7 @@ targeted orientation / devour refresh → bedrock → authorized fixes → verif
 | Code understanding | `MAP.md`; `devour` records revision, dirty scope, and verification coverage |
 | Defects and reproductions | Existing finding ledger, commonly `AUDIT.md`; `bedrock` maintains it and `gauntlet` contributes compatible findings |
 | Decision or experiment | Conversation by default; an existing project record when persistence is requested |
-| Journey observations | Gauntlet's run diary, with observations separated from inferred experience |
+| Journey observations | Gauntlet's observation-vs-inference friction log (`user.md`), separating observed state from inferred friction |
 | Research, falsifications & locked plans | `<project-root>/immortalise/<YYYY-MM-DD>-<slug>.md`; `immortalise` freezes substantiated scours, drawing boards, verbatim decisions, and cross-agent batons as committed Markdown |
 | Session learning | Active host's permitted memory mechanism (`memory-scriber`), only when requested or pre-authorized — points at `immortalise/` docs rather than duplicating them |
 

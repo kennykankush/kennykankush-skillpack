@@ -1,173 +1,95 @@
 ---
 name: scour
-description: The reality-check hotline. Mid-conversation, leave the closed room and go to the internet to ground what was just said against how the world actually does it. Two faces - verify (we concluded something confidently; pull the load-bearing claims and check each against real fetched sources - confirmed / wrong / oversimplified / outdated / no-consensus) and discover (we're stuck or starting fresh; find the dominant pattern and the gotchas). Use when the user says "scour this", "are we on the right page?", "is this actually how people do it?", "go check the internet", "make sure we're not confidently wrong", or asks how something is normally done. Fast and conversational like isomorph - never writes files, never answers from memory.
+description: >-
+  Leave the closed conversation room and reality-check claims or patterns against live,
+  primary external sources (verify: confirmed / wrong / oversimplified / outdated /
+  no-consensus; discover: dominant pattern + gotchas). Fast, conversational, read-only.
+  Use on "scour this", "are we on the right page?", or "check reality".
 ---
 
 # Scour — Open the Window, Check Reality, Come Back
 
-A long conversation builds a closed room. The agent produces a confident, internally
-consistent narrative — "SQuAD uses exact-match, LLM-judge gets ~97% human agreement, this
-layered fix is the standard hardening" — and it *sounds* completely right. That is the
-danger: it was generated from memory, inside the room, and nobody opened the window to
-check it against the actual world. Scour is the hotline button: leave the room, verify we
-are on the right page, return with the truth.
+A long conversation builds a closed room. The agent produces a crisp, internally consistent story from training memory — and it *sounds* right, which is precisely the danger. Scour is the hotline button: leave the room, confront the real current world via live primary sources, and return fast with the truth.
 
-It is the evidence twin of `isomorph`. Both answer *"are we shaped right?"* — isomorph
-from a proven domain's structure (reasoning, the kingfisher), scour from real-world
-evidence (how people actually, currently do this). And it shares the family spine: devour
-grounds you in the codebase, bedrock grounds the code in reality by running it, scour
-grounds the *understanding* in reality by fetching it.
+It is the evidence twin of `isomorph` (reasoning from structure vs. checking live reality) and the live-fetch engine underneath `novelty` and `totality`.
 
-## The Constitutional Rule
+> **External access notice:** Scour executes live external searches and fetches public web pages, docs, repos, changelogs, papers, and X/forum threads via whatever web tools the active host exposes. Never include private credentials, client names, or confidential source code in search queries.
 
-**No claim survives without a real fetched source.** Scour exists *because* the user does
-not trust confident-from-memory answers. So if scour itself answered from memory, it would
-be the very disease it is the cure for, wearing a badge. Every verdict traces to something
-pulled off the web *in this run* — a doc, a repo, a thread, a paper, a changelog. If the
-web cannot be reached or the sources are thin, scour says so plainly and leaves the claim
-**unverified** — it never dresses up training-data recall as fresh research.
+## Constitutional Rule
 
-## Activation
+**No verdict without a source fetched in *this* run.** Scour exists because confident-from-memory prose is the disease. Every claim verdict must trace to a real source pulled right now. If the host lacks web reach or sources are unreachable, say *"I could not ground this"* and mark claims **unverified** — never dress up training recall as live research.
 
-Use this skill when the user asks for any of these:
+## When to use / decline
 
-- "scour this" / "scour the internet for X"
-- "are we on the right page?" / "is this actually how people do it?"
-- "make sure we're not confidently wrong" / "go check this against reality"
-- "how do people normally do X?" / "what's the standard way to handle this?"
-- any moment a confident technical narrative was just produced and the user wants it
-  grounded before trusting it.
+Use on "scour this", "are we on the right page?", "is this actually how people do it?", "make sure we're not confidently wrong", "go check the internet", or right after any confident technical narrative needs live grounding.
 
-Do **not** use it for: a deliberate topic deep-dive that should produce a kept artifact
-(that is `research-report` / `scan`), a single fact lookup (just use web search directly),
-finding a structural analogy by reasoning (that is `isomorph`), or testing whether the
-*code* holds up (that is `bedrock`). Scour checks *understanding*, fast, in-flow.
+Route elsewhere when:
+- **Standalone visual browser report (`notes.md` + Quarto HTML)** → `research-report`.
+- **Committing verified findings permanently to the repo** → `immortalise` (downstream handoff).
+- **Benchmarking leaders AND engineering moves beyond the gold standard** → `novelty`.
+- **Testing whether *our code* holds up** → `bedrock`.
 
-## Two Faces — same move
+## Two Faces
 
-Scour reads what just happened in the conversation and does the right thing. Both faces
-are "leave the room, check the world, come back."
+### Verify (headline)
+We just concluded something confidently and want it reality-checked:
+1. **Extract load-bearing claims:** Pull only the specific checkable assertions the decision actually rests on — never trivia.
+2. **Confirm the anchor in one line:** State *"Checking against the live web: (1)… (2)… (3)…"* so the user can steer before reach is spent.
+3. **Adversarial Query Pairing (falsify, don't confirm):** For every load-bearing claim, pair a primary docs/spec lookup with at least one **explicit disconfirming query** (`"<X> deprecated OR broken OR limitations OR benchmark critique <current-year>"`). Rubber-stamping is failure; manufacturing fake contradictions is also failure — report honestly if the claim actually holds.
+4. **Return one verdict per claim:** **`CONFIRMED`**, **`WRONG`**, **`OVERSIMPLIFIED`**, **`OUTDATED`**, **`NO-CONSENSUS`**, or **`UNVERIFIED`** — each tied to its fetched source and date.
 
-### Verify (the headline)
+### Discover
+We are starting fresh or stuck:
+1. Confirm the anchor in one line from the live problem.
+2. Fetch the dominant real-world pattern, real competing camps (if any), and the gotcha practitioners keep hitting.
+3. Return it **anchored directly to our situation** (*"for our setup, X fits because Y"*) — never a detached generic listicle.
 
-We just concluded something confidently and the user wants it grounded.
+## Source-Authority & Primary-Fetch Rules
 
-1. **Extract the load-bearing claims.** Pull the specific, checkable assertions the
-   decision actually rests on — "SQuAD uses exact-match", "LLM-judge ≈ 97% human
-   agreement", "this layered approach is the standard hardening". Not the trivia; the
-   claims that, if wrong, change what we do next.
-2. **Confirm the anchor.** Restate them in one line — "here's what I'm about to check
-   against the web: (1)… (2)… (3)…" — so the user can redirect before you spend the reach.
-3. **Go falsify, not confirm.** Fetch real sources and actively hunt for where each claim
-   is wrong, outdated, or oversimplified. Rubber-stamping ("yep, confirmed!") is the
-   failure mode — scour attacks the narrative the way bedrock attacks the foundation.
-4. **Return a verdict per claim:** **confirmed** / **wrong** / **oversimplified** /
-   **outdated** / **no-consensus** — each with the source that settles it.
+1. **Primary fetch beats AI search snippets:** Search tools return synthesized snippets that routinely flatten caveats or hide deprecations. For any load-bearing claim, **open the primary page** (official spec, source code, changelog, release notes, paper, or maintainer issue) rather than trusting a snippet alone — if only a snippet was reachable, label it `[snippet-only]`.
+2. **3-Tier Source-Authority Ladder:**
+   - **Tier 1:** Official specs, source code, release notes/changelogs, reproduced benchmarks / peer-reviewed papers.
+   - **Tier 2:** Maintainer threads, engineering post-mortems, credible practitioner write-ups.
+   - **Tier 3:** SEO blogs, vendor marketing, secondary aggregators — directional only; **Tier 3 never overrules Tier 1**.
+3. **Currency is half the ROI:** Always check whether a "standard" fact moved after training cutoff (deprecated API, superseded benchmark, revised default) and date the finding (*"true in 2023; superseded in 2025"*).
 
-### Discover (the second face)
+## Stays In-Flow (Ephemeral With Clean Handoffs)
 
-We don't know yet, or we're stuck.
+Scour writes **zero files** and edits **zero code**; its deliverable is momentum. Offer handoffs only when earned:
+- Worth keeping permanently in the repo as zero-ceremony committed Markdown → `immortalise`.
+- Ready to diagnose where leaders are trapped and play beyond them → `novelty`.
+- Worth a full visual Quarto report → `research-report`.
+- Exposes outdated/broken code in our repo → point at it for `bedrock`.
 
-1. Read the live problem off the conversation; confirm the anchor in one line.
-2. Find how the world actually solves *this* — the dominant pattern, the camps if there's
-   real disagreement, the gotcha everyone hits.
-3. Bring it back **anchored to us**: "…so for our situation, X fits because Y." A generic
-   listicle with no tie back to the live problem is the failure mode discover refuses.
-
-## Currency is half the value
-
-The most useful thing scour catches is **"this was true when the model trained, but the
-world moved."** A model's knowledge has a cutoff; the web does not. Always check whether a
-confident claim is *current* — a deprecated API, a benchmark that's been superseded, a
-number that's been revised, a "best practice" the field has since abandoned. Date the
-finding when currency matters: "true as of the 2023 paper; the 2025 revision changed it."
-
-## Host-Agnostic Contract
-
-This skill must work in Codex, Claude Code, and any other coding-agent host. Use whatever
-web and documentation tools the host exposes — web search, page fetch, and any connected
-docs/forum/repo sources — and prefer primary sources (official docs, changelogs, repos,
-papers, maintainer threads) over aggregators. Never depend on a host-specific tool by
-name; if the host has no web reach at all, say so and decline rather than answering from
-memory.
-
-## Stays In-Flow — ephemeral with a promote bridge
-
-Scour's output is **momentum**, not an artifact. It returns into the conversation and
-dissolves, like isomorph and potential — no files. Three handoffs, offered never forced:
-
-- If a scour surfaced falsifications, external sources, or architectural takeaways that should
-  live in the repo as committed, cold-agent-readable Markdown with zero ceremony, hand off to
-  `immortalise` (`<project-root>/immortalise/`).
-- If the user wants to benchmark our product/UX/architecture against category leaders and
-  engineer moves *beyond* the gold standard, hand off to `novelty` (which uses `scour` as its
-  live Opening Book engine).
-- If a scour cracks open something big enough to deserve a standalone visual browser report,
-  offer to promote it into a `research-report` (which owns `notes.md` + Quarto `report.html`).
-- If a scour reveals our *code* is doing something the wrong or outdated way, point at it
-  — "this might be worth a `bedrock` finding" — but scour itself never writes files and
-  never edits code.
-
-## Output Format
-
-Keep it tight — this is a hotline, not a report. Lead with the verdict.
+## Output Format (Lead With Verdict)
 
 ```text
-Scoured: <one line — what was checked>
+Scoured: <one-line scope>
 
 Verify:
-- <claim> → CONFIRMED · <source>
-- <claim> → OUTDATED · was true <when>, now <what changed> · <source>
-- <claim> → OVERSIMPLIFIED · the nuance we missed · <source>
-- <claim> → NO-CONSENSUS · the camps · <sources>
+- <claim> → CONFIRMED | WRONG | OUTDATED | OVERSIMPLIFIED | NO-CONSENSUS | UNVERIFIED
+  Evidence: <exact nuance/date> · <Tier 1/2/3 primary source>
 
-Bottom line: <are we on the right page? what, if anything, to change.>
-Unchecked: <what couldn't be reached / what I didn't verify>
+Bottom line: <are we on the right page? exact thing to change or keep>
+Unchecked: <what couldn't be reached or stayed snippet-only>
 ```
 
-For discover, swap the claim list for: the dominant pattern, the camps, the gotcha, and
-the anchored recommendation.
+*(For Discover, swap the claim list for: Dominant pattern · Real camps · Practitioner gotcha · Anchored recommendation.)*
+
+## Totality Mode (Omni Pointer)
+
+If the user asks for *"totality"*, *"full surface area"*, *"exhaustively"*, *"MECE"*, or *"everything I'm missing"*, load sibling `totality` and run scour as its live-fetch engine underneath (`ANCHOR` against official taxonomies → `ROTATE` generators → `ORANGE RULE` recursion → `NICHE` shelf → `SHOW` tree + residual + audit). Every fetched anchor obeys scour's constitutional rule.
+
+## Gotchas
+
+- **Confirmation-biased queries:** Searching `"why X is best practice"` returns SEO fluff confirming your bias. Always run an adversarial disconfirming query (`limitations`, `deprecated`, `critique`, `failed`).
+- **Snippet mirage:** Treating a search-engine summary as verified proof misses version-specific caveats buried in the primary doc or changelog.
+- **Memory laundering:** Filling a gap from training weights when a page 403s or times out destroys the one rule scour exists to protect — mark it `UNVERIFIED`.
+- **Report creep:** Drowning an in-flow conversation in 100 lines when the user wanted a 15-line reality check belongs in `research-report`, not `scour`.
 
 ## Quality Gate
 
-A run is good only if:
-
-1. Every verdict traces to a real source fetched in this run — the constitutional rule
-   held. No source, no verdict; it's marked unverified instead.
-2. Scour tried to *falsify*, not just confirm — at least the honest attempt to find where
-   we're wrong or outdated is visible.
-3. Currency was checked where it mattered.
-4. The answer is tight and in-flow, and ends with what to actually do next — not a wall.
-5. Nothing was written to a file; nothing was answered from memory and passed off as
-   checked.
-
-If the web couldn't be reached, the honest output is "I couldn't ground this" — not a
-confident verdict. That failure-to-reach is itself the most important thing to say.
-
-## What Not To Do
-
-- Do not answer from memory and present it as checked. That is the one unforgivable scour
-  failure.
-- Do not rubber-stamp. "Confirmed" is earned by a source, after a real attempt to break
-  the claim.
-- Do not drown the user in a report — that's `research-report`. Scour is the quick reach
-  that keeps the conversation moving.
-- Do not check trivia while the load-bearing claim goes unverified.
-- Do not manufacture a contradiction to look useful — if the narrative is actually right
-  and current, say so plainly.
-- Do not write files or edit code — ephemeral by design; hand off to research-report or
-  bedrock instead.
-- Do not skip the currency check — "outdated but confidently stated" is exactly what scour
-  is for.
-
-## Totality Mode — the omni pointer
-
-Trigger words inside a scour ask: "totality", "full surface area", "exhaustively",
-"everything I'm missing", "MECE", "all of it". When the reach is totality-shaped, a
-normal verify/discover is the wrong ceremony alone — load the sibling `totality` skill
-and run the reach under its doctrine. The five-move kernel (enough for a pinch, never a
-substitute): ANCHOR against an official exhaustive taxonomy (scouring for the anchor IS
-this skill's job inside totality), ROTATE generators, expand every example via the
-ORANGE RULE recursively, stock the NICHE shelf, SHOW the whole tree with an audit and a
-residual bucket. Scour stays the fetch engine underneath: totality's anchors obey the
-constitutional rule — no claim without a fetched source.
+A scour passes only if:
+1. Every verdict traces to a real source fetched in this run (primary fetch for load-bearing claims, or explicitly tagged `snippet-only` / `UNVERIFIED`).
+2. Adversarial disconfirming queries and currency checks ran where material, respecting the 3-tier source ladder.
+3. The reply stays tight, in-flow, anchored to our decision, and wrote zero files.

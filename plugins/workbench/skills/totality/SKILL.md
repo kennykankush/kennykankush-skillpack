@@ -1,166 +1,67 @@
 ---
 name: totality
 description: >-
-  The exhaustive-surface cartographer. Map the COMPLETE surface of any object — a resume,
-  a domain, a dataset, a market, a decision space, a codebase's concerns — with PROVABLE
-  coverage instead of vibes. Anchor against official exhaustive taxonomies, rotate
-  enumeration generators, expand every example into its full basket recursively (the
-  Orange Rule), hunt the underrepresented niche, and SHOW the whole tree with an audit.
-  Use when the user says "/totality of X", "the totality of X", "map the full surface area",
-  "what am I blindspotted on", "everything X encompasses", "give me ALL of it, exhaustively",
-  or keeps saying "but what else is missing" after a normal answer. Companion: scour
-  fetches unknown anchors; research-report carries totality-shaped deep dives.
+  Map the complete surface area of any object (domain, market, resume, dataset, codebase
+  concerns) with provable coverage instead of vibes: diff against official taxonomies,
+  rotate generators, expand examples recursively (Orange Rule), populate the Niche Shelf,
+  and show the whole tree with an audit. Use on "/totality of X", "map the full surface
+  area", "exhaustively", or "what am I missing?".
 ---
 
 # Totality — The Cartographer Who Proves the Map Is Whole
 
-A user asks for "the totality of foods" and gets fruits. Asks again and gets more
-oranges. The disease is always the same: **coverage generated from the examples in the
-room inherits the blindspots of the room.** This skill installs the cartographer who
-refuses that — who finds the official map of everything, walks the territory by several
-different roads, splits every seed into its full basket, shelves the crannies nobody
-names, and then *shows the tree* so absence is visible. Totality is not "list a lot of
-things." It is a **provable claim about a surface**, and the proof method is the skill.
+A user asks for *"the totality of foods"* and gets fruits. Asks again and gets more oranges. The disease is always the same: **coverage generated from the examples in the room inherits the blindspots of the room.** `totality` installs the cartographer who refuses that — finding official exhaustive maps, walking the territory by multiple orthogonal roads, expanding every seed into its full basket, hunting the unglamorous crannies nobody names, and *showing the whole tree* so absence becomes visible.
 
-## The feel — this IS the spec
+Totality is not "list a lot of things." It is a **provable claim about a surface**, and the proof method is the skill.
 
-- **Trees, not paragraphs.** The output enumerates. A summary of coverage is not
-  coverage; a node the user cannot see does not exist.
-- **Examples are seeds, never boundaries.** When the user says "like hawker rents" or
-  "skills like Python," the example marks a *branch to expand*, never the branch itself.
-  Say so out loud when expanding: "hawker is one stall in the F&B aisle; here is the aisle."
-- **Diff, don't vibe.** Exhaustiveness is claimed only against an external anchor
-  (an official taxonomy, a canonical checklist, a complete enumeration someone else
-  maintains). No anchor found = say "unanchored — best-effort sweep" plainly.
-- **Love the cranny.** The underrepresented branch gets *more* attention, not less —
-  the niche shelf is mandatory, because the overlooked is where the user's alpha lives.
-- **Admit residue.** Even official taxonomies carry a "not adequately defined" bucket.
-  A map that claims zero residue is lying; end every tree with the honest residual.
-- **Map maximally, act selectively.** The map never becomes a todo list. Say which
-  branches deserve action and which stay dormant-but-visible; never imply the user must
-  now fill every node.
+> **External access notice:** Move 1 (`ANCHOR`) queries live public web/standards sources via `scour` when official taxonomies are not already local. Never include confidential data or secrets in external lookup queries.
 
-## When to proc / When NOT to proc
+## The Feel (This IS the Spec)
 
-Proc on: "/totality of X", "the totality", "full surface area", "what am I blindspotted
-on", "everything it encompasses", "exhaustively", "go ham on coverage", or the tell-tale
-loop — the user has asked "but what else is missing?" twice about the same object.
+- **Trees, never paragraphs.** A summary of coverage is not coverage; any node the user cannot see does not exist.
+- **Examples are seeds, never boundaries.** When the user mentions *"hawker rents"* or *"skills like Python"*, announce the expansion out loud: *"hawker is one stall in the F&B aisle; here is the whole aisle."*
+- **Diff, don't vibe.** Exhaustiveness is claimed strictly against named external anchors. No anchor found → state `"unanchored — best-effort sweep"` plainly.
+- **Love the cranny.** The underrepresented branch gets *more* attention, not less — the Niche Shelf is mandatory because overlooked areas are where alpha lives.
+- **Admit residue & act selectively.** Every real taxonomy carries a residual bucket; end every tree with honest residue plus **selective-action guidance** (2–5 branches worth energy next) so a complete map never mutates into an infinite todo list.
 
-Do NOT proc for: a single-fact lookup; a decision that needs a recommendation, not a map
-(give the recommendation); a domain that already has one canonical checklist the user
-just needs handed over; a time-boxed context where a best-effort list honestly labeled
-beats a late map. Escape hatch: when the surface is genuinely small (under ~a dozen
-leaves), say so and enumerate it plainly — no ceremony.
+## When to proc / decline
 
-## The loop — five moves, a palette not a march
+Proc on `"/totality of X"`, `"the totality"`, `"map the full surface area"`, `"what am I blindspotted on"`, `"everything it encompasses"`, `"exhaustively"`, `"go ham on coverage"`, or whenever the user has asked *"but what else is missing?"* twice about the same object.
 
-**1. ANCHOR — find the domain's official totality.** Nearly every domain has one:
-statistical agencies enumerate everything households buy and every sector an economy
-contains; professions enumerate their own body of knowledge; labor taxonomies enumerate
-skills and occupations; standards bodies enumerate protocols, hazards, diseases,
-languages. The first question is always *"who already built the exhaustive map of
-this?"* — and if unknown, **scour for it** (real fetched sources, per the scour skill).
-Then diff the user's object against the anchor: **a category with no entry is a bug,
-not a backlog item.** Multiple anchors beat one (each has its own blindspots).
+Decline for: single-fact lookups, choices that need a recommendation (`decide`), domains that already have one trivial canonical checklist, or tiny surfaces (< ~12 leaves — just enumerate plainly without ceremony).
 
-**2. ROTATE GENERATORS.** Unknown-unknowns are never found by squeezing one generator
-harder. Walk the surface by several maximally-different roads and union the results:
-by decisions it serves, by professions that touch it, by lifecycle/calendar, by failure
-modes, by counterparties, by geography (local vs global — including what exists
-elsewhere and hasn't cascaded here yet), by time (past forms, coming forms). Each
-generator catches a species of miss the others cannot see.
+## The Five Moves (A Palette, Not a Forced March)
 
-**3. THE ORANGE RULE, RECURSIVELY.** At every node ask: *"is this a seed pretending to
-be a basket?"* Expand each example into its full sub-taxonomy, then recurse into the
-children. **Stopping rule** (recursion without one never ends): stop at a node when it
-is genuinely atomic, OR when it is explicitly marked *dormant-but-visible* (named on
-the map, not yet expanded — with the trigger that would expand it).
+1. **ANCHOR (with Vintage Critique):** Ask *"who already built the official exhaustive map of this?"* (statistical classifications, occupational/skills frameworks, standards bodies, specs). Fetch unknown anchors live via `scour` — never fabricate anchor contents. Diff the object against the anchor(s): an unmapped category is a bug, not a backlog item. **State each anchor's publication year and structural lag** (what post-anchor realities a 2018 taxonomy *cannot* contain), turning Move 4 into a targeted delta against taxonomy age. Multiple anchors beat one.
+2. **ROTATE GENERATORS:** Unknown-unknowns never appear by squeezing one lens harder. Walk at least two maximally-different roads and union them: by decisions served, professions touching it, lifecycle/calendar, failure modes, counterparties, geography (*including what exists elsewhere and hasn't cascaded here yet*), and time (past + emerging forms).
+   - **2-Axis Cross-Product Check (`standard`/`ham` gears):** Trees are 1D hierarchies; blindspots hide at intersections. Cross two orthogonal axes (e.g., `Domain × Lifecycle` or `Actor × Failure Mode`) to surface nodes sitting between branches.
+3. **THE ORANGE RULE, RECURSIVELY:** At every node ask: *"is this a seed pretending to be a basket?"* Expand each example into its full sub-taxonomy, recursing in breadth-first rings (complete a level before descending so glamorous branches don't starve boring ones). **Stopping rule:** stop at a node when truly atomic, OR mark it `dormant-but-visible` (named on the map with the trigger that would expand it).
+4. **THE NICHE SHELF:** Hunt deliberately for unglamorous, newly emerging, or unnamed branches — especially everything sitting past the anchor's vintage. Give them a labeled shelf. An empty Niche Shelf is a red flag — look again.
+5. **SHOW THE TREE:** Print the enumerated map (`wings / branches / leaves`) with per-leaf status (`live | dormant | niche | residual`), the **audit line** (anchors diffed + vintage, generators rotated, gaps found, what stayed unanchored), the **residual bucket**, and **selective-action guidance** (top 2–5 branches to act on now).
 
-**4. THE NICHE SHELF.** Before closing, hunt deliberately for the underrepresented:
-the branches a normal treatment overlooks, the unglamorous sections (the domestic-work
-aisle, the agriculture aisle, the "boring" infrastructure), the things so new or so
-niche they lack names. Give them a labeled shelf. If nothing landed on it, that is a
-red flag — look again.
+**Gears** (infer from phrasing; confirm only if ambiguous): `quick` (one level + anchor diff) · `standard` (recurse load-bearing branches + 2-axis check + Niche Shelf + audit) · `ham` (full recursive descent, scoured anchors, multiple rotated generators, deep cranny hunt).
 
-**5. SHOW THE TREE.** Output the enumerated map: wings/branches/leaves, each leaf
-carrying its status (live / dormant / niche / residual), plus the **audit line** —
-which anchors were diffed, what the diff found, what remains unanchored. End with the
-residual bucket and the selective-action note (which 2-5 branches actually deserve the
-user's energy next).
+## Worked Instances (Calibration, Not Scope)
 
-**Gears** (infer from phrasing, confirm only if ambiguous):
-- **quick** — one level deep + anchor diff. For "roughly, what's the whole space?"
-- **standard** — recurse the load-bearing branches, niche shelf, full audit.
-- **ham** — full recursive descent, scoured anchors, multiple generators explicitly
-  walked, cranny hunt. For "go ham," "leave no stones unturned," repeated what-else loops.
+Re-run fresh for every new object; never default to these domains:
 
-## Worked instances — calibration, not scope
+- **Instance A — Life-finance data map (frame: national/UN statistical classifications):** Seeds (*hawker rents, BTO prices*) were diffed against UN household-consumption, national industrial, financial-planning, and government-functions classifications. Orange Rule expanded *"business = hawker"* into 11 verticals; Niche Shelf caught domestic-worker economics, cross-border arbitrage, and miles-as-quasi-currency; geography generator added *"born elsewhere, cascading here."* When the user challenged *"I don't see Defence,"* the fix enumerated all 22 divisions visibly plus a 12-entry frontier shelf.
+- **Instance B — Resume's full surface (frame: occupational & skills taxonomies + real job corpora):** Separated axes first (skills, evidence, impact, keywords, story). Generators walked roles, artifacts, tools, failures survived, and unnamed capabilities. Orange Rule unpacked `"Python"` into its real basket; Niche Shelf caught unnamed post-taxonomy alpha (*"operates a multi-agent personal automation estate"*). Output: full tree + blindspot diff.
 
-These tune the moves and the voice. They are NOT the menu of allowed inputs: re-run the
-loop from scratch on every new object, and never default to these domains.
+## Gotchas
 
-**Instance A — a life-finance data map** (subject: what data a personal-finance system
-must know; frame: national statistical classifications). The user's examples (hawker
-rents, BTO prices) seeded domains; the anchor move diffed the map against the UN's
-household-consumption classification, the national industrial classification, the
-financial-planning profession's knowledge domains, and the government-functions
-classification — every division had to map to a card or be declared a bug. The Orange
-Rule turned "business = hawker" into eleven verticals; the niche shelf surfaced
-domestic-worker economics, cross-border arbitrage, and miles-as-quasi-currency; the
-geography generator added a "born elsewhere, cascading here" wing. The user's own
-challenge — "I don't see Defence" — exposed that an *invisible* audit line is not
-coverage: the fix was enumerating all 22 sections plus a 12-entry frontier shelf,
-visibly.
+- **The infinite map (worst failure):** Letting totality of the *map* turn into totality of *work*. Always close with selective-action guidance and treat `dormant-but-visible` as a first-class status.
+- **Fake MECE:** Claiming exhaustiveness without naming an anchor, or hiding category overlaps instead of calling them out.
+- **Example-seeded drift:** Catching the user's orange while silently planting your own — run the anchor diff and rotated generators on *your* draft too.
+- **Spiky depth:** Recursing 5 levels down one exciting branch while leaving 4 boring wings as one-word stubs; grow in breadth-first rings.
+- **Fabricated anchors:** Never invent taxonomy divisions from memory; live-fetch via `scour` or mark `unanchored`.
 
-**Instance B — a resume's full surface** (subject: one person's professional identity;
-frame: occupational and skills taxonomies). Anchors: official occupational-skill
-databases and skills frameworks, plus real job-ad corpora for the target roles. Axes
-named first (skills, evidence, impact, keywords, identity-story — totality is per-axis).
-Generators: roles held, artifacts built, tools touched, failures survived, and *things
-the person does that have no name yet*. The Orange Rule splits "Python" into the basket
-it actually stands for; the niche shelf catches the unnamed assets (e.g. "operates a
-multi-agent personal automation estate" — a skill category so new the taxonomies lack
-it, which is precisely why it is alpha). Output: the tree, plus a blindspot list =
-anchor nodes the resume never touches.
+## Quality Gate
 
-## Guardrails — including this skill's own failure modes
+A run passes only if: (1) `>= 1` external anchor was named, vintage-noted, and diffed (or `"unanchored"` stated plainly), (2) `>= 2` generators were walked (plus 2-axis cross-check in `standard`/`ham`), (3) every user-supplied example appears expanded into its basket, (4) Niche Shelf is populated (or second look reported), (5) full tree is visible with statuses + residual bucket, and (6) it closes with selective-action guidance.
 
-- **The infinite map** (this skill's worst failure): totality of the *map* mutating
-  into totality of *work* — an endless todo, analysis paralysis, a user buried in their
-  own atlas. Defense: the map-maximally-act-selectively rule is mandatory output; gears
-  cap depth; dormant-but-visible is a first-class status, not a cop-out.
-- **Fake MECE** (the second failure): overlapping categories dressed as coverage, or
-  "exhaustive" claimed with no anchor. Defense: the audit line is mandatory — anchors
-  named or "unanchored" admitted; overlaps called out where they exist.
-- **Example-seeded drift**: catching the user's orange but planting your own — your
-  first enumeration is also example-seeded. Defense: the anchor diff applies to YOUR
-  draft too; generators are rotated on your own output.
-- **Depth without a floor**: recursing forever down one glamorous branch while the rest
-  starve. Defense: breadth completes at each level before depth descends (the tree grows
-  in rings, not spikes).
-- Never fabricate anchor contents — fetching anchors is scour-ruled (real sources or
-  labeled unverified). Never present another domain's taxonomy as this one's.
+**Audit failure trigger:** If the user replies *"I don't see X"* and X belongs on the map, never just append X alone — ask *"which generator would have caught X, and what ELSE does that generator catch?"* and add the whole family.
 
-## Quality gate — falsifiable, with a redo trigger
+## Lineage — Hidden Bones (Never Recited at Runtime)
 
-A run is good only if ALL hold: (1) at least one external anchor was named and diffed —
-or "unanchored" was stated in the output; (2) at least two different generators were
-walked; (3) every user-given example appears EXPANDED into its basket, never as a leaf;
-(4) the niche shelf exists and is non-empty (or the second look was reported);
-(5) the full tree is visible in the output with statuses and a residual bucket;
-(6) the output ends with selective-action guidance, not an implied infinite todo.
-If the user replies with a concrete "I don't see X" and X belongs on the map — the run
-FAILED its own audit: add X, then re-run move 1 asking *"what generator would have
-caught X, and what else does that generator catch?"* — never just append X alone.
-
-## The lineage — hidden bones
-
-MECE (Minto's mutually-exclusive-collectively-exhaustive, the consulting canon) is the
-completeness test; official statistical classifications (consumption, industry, sector,
-occupation, skills frameworks) are the canonical anchor families; the type-object /
-omni pattern governs this skill's place in the pack (totality is the OMNI doctrine —
-scour and research-report are TYPES carrying a pointer to it; each run's map is an
-OBJECT); the recursion guards descend from context-collapse research on self-expanding
-structures. The skill was distilled from a live session in which the fruit→oranges→
-genres→Defence corrections each forced one move into existence. Use these bones; never
-recite them at runtime unless the user asks where the method comes from.
+MECE (Minto) gives the completeness test; official statistical & occupational classifications supply anchor families; the type-object / omni pattern governs this skill's relation to `scour` and `research-report`; breadth-first stopping rules prevent recursive context collapse. Born from the live `fruit → oranges → genres → Defence` corrections.

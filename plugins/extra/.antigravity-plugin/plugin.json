@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "extra",
   "displayName": "Extra",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Personal workflows outside Workbench: conversation work-trail reconstruction, evidence-backed contribution sweeps, and narrated Cap demo editing.",
   "suggestedPrompts": [
     "Reconstruct my work trail from conversation logs day by day.",

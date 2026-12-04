@@ -1,170 +1,84 @@
 ---
 name: probe
-description: Resolve a consequential uncertainty with the smallest useful experiment before committing to a larger direction. Use when the user asks to test an assumption, check feasibility, run a bounded spike, or find out whether an approach works before building it. Define success, failure, limits, and cleanup before execution; distinguish observed results from inference. Runs authorized reversible experiments and returns evidence to the decision, without expanding into full implementation.
+description: >-
+  Resolve a single consequential uncertainty with the smallest reversible experiment
+  before committing to a larger build. Pre-registers IF/THEN decision thresholds,
+  refuses to mock the scary boundary, verifies with a negative control, cleans up
+  cleanly, and returns scoped evidence. Use for spikes, assumption tests, or feasibility checks.
 ---
 
-# Probe — Learn Enough to Make the Next Decision
+# Probe — Spend One Small Experiment to Avoid One Big Mistake
 
-Probe turns one important unknown into an experiment whose result can change what happens
-next. The deliverable is evidence about that unknown. A prototype, script, measurement,
-or observed task can be the means. Stop when the experiment answers its question or reaches
-its declared limit.
+Probe turns a single decision-changing unknown into the smallest honest experiment that settles it. The deliverable is **evidence**, never a half-built feature or a feel-good demo. Stop the moment the pre-registered threshold is settled or the declared budget is hit.
 
-## When to use
+## When to use / decline
 
-- "Test this assumption before we commit"
-- "Can this actually work with what we have?"
-- "Run a small feasibility spike"
-- "What is the smallest experiment that would settle this?"
-- `decide` identifies a consequential unknown and the user authorizes investigating it.
+Use when the user asks to "test this assumption before we commit", "can this actually work with what we have?", "run a quick feasibility spike", "what's the smallest test that settles this?", or when `decide` isolates a **Flip Variable** worth testing.
 
-## When not to use
+Decline and route cleanly when:
+- **Zero Value of Information:** If passing and failing the experiment would lead to the exact same next decision, say so and abort — don't run theater.
+- **Existing evidence or docs settle it:** Read the code or run `scour` instead of building a spike.
+- **Whole-system audit or journey sweep:** Use `bedrock` (structural fragility) or `gauntlet` (end-to-end stateful journey).
+- **Decision is already locked:** Go straight into normal implementation.
 
-- Existing evidence or a direct lookup settles the question: use it; `scour` can verify
-  external claims when needed.
-- The task is to understand existing code: use targeted reading or `devour`.
-- The user wants a known bug fixed or a decided feature built: do the work normally.
-- The task is a structural audit or a whole-journey stress sweep: use `bedrock` or `gauntlet`.
-- The answer would not affect a decision: explain why the proposed experiment adds little.
+## Preflight — Pre-Register Before Running a Command
 
-## Preflight — define the experiment before running it
-
-Read the existing context first. Briefly state the following in the conversation or the
-project's existing experiment record. Fill in real values appropriate to the question:
+Read existing project context first. Lock this compact pre-registration in chat (or the project's existing experiment record) *before* executing, so nobody can move goalposts after seeing an ugly result:
 
 ```text
-Decision this informs: <what we will do differently depending on the result>
-Assumption: <one falsifiable claim>
-Experiment: <smallest setup that exercises the relevant mechanism>
-Evidence: <observation or independent check; source of expected behavior>
-Outcomes: <what would support, contradict, or leave the claim inconclusive>
-Limits: <scope, attempts, time/resources as relevant; when to stop>
-Authority and cleanup: <allowed actions, isolation, temporary state to remove>
+Decision & Flip Variable: <what we do differently depending on the result>
+Hypothesis: <one falsifiable claim — separate feasibility, correctness, perf, or usability>
+Scary boundary (NO MOCKING): <the single real constraint most likely to break in production>
+Experiment & negative control: <smallest real setup + one deliberate failing case proving the meter works>
+Pre-registered truth table:
+  PASS (<exact observable threshold>) → <Path A>
+  FAIL (<exact observable threshold>) → <Kill Path A / take Path B>
+  INCONCLUSIVE (<what would leave it unsettled>) → <next check or accept risk>
+Limits & cleanup: <max attempts/scope/time, isolation sandbox, exact owned state to remove>
 ```
 
-Choose a reasonable local limit if none was provided and explain it; do not invent a
-business deadline or monetary budget. Ask only when missing information changes the
-question or required authorization. A user asking to design an experiment authorizes a
-plan; asking to run a bounded local probe also authorizes its necessary reversible local
-setup. Existing authorization carries forward.
+Pick a sensible local limit if none was supplied and state it plainly; never invent business deadlines. Asking to *design* a probe authorizes a plan; asking to *run* a bounded local probe authorizes its reversible local scratch setup. Remote writes, purchases, deployments, messaging real users, or touching production data always require explicit authorization — if safe isolation or required access is unavailable, deliver an **Unrun Experiment Plan** naming the exact missing prerequisite.
 
-## Operating boundary
+## The Three Experimental Laws
 
-- Prefer temporary local workspaces, disposable fixtures, synthetic data, and test modes.
-  Inspect what commands and integrations touch before executing them.
-- Use the active host's available tools. Do not require a particular provider or harness.
-- Keep existing user work intact. Record owned files, processes, and state so cleanup is
-  precise; never reset an entire working tree or shared database to undo a small probe.
-- Reuse read-only access already available. Remote writes, purchases, deployment, sending
-  messages, recruiting participants, or touching real-user data require authorization
-  covering those actions. A skill transition does not create it.
-- Prefer scratch artifacts. Do not modify production behavior as part of an experiment.
-  Retain a harness or update a project record when requested; otherwise include enough
-  commands, inputs, and observations in the answer for someone to repeat the result.
-- If safe execution or necessary access is unavailable, return an **unrun experiment
-  plan** and the exact missing prerequisite. Do not count designing a test as testing it.
+1. **No mocking on the scary part (Fidelity Boundary).** Toy spikes lie because agents simplify away the exact boundary that fails in reality — real OAuth token refresh, real SQLite write-lock contention, real 50 MB payload parsing, real dependency version, or real browser cold start. Simplify everything *around* the scary constraint; never mock the constraint itself. If you have to mock it, stop and downgrade to an **Unrun Plan**.
+2. **Prove the meter can say FAIL (Negative Control).** Before trusting a green run, exercise one deliberate invalid/boundary case that forces the check to fail. A test harness that passes everything proves nothing.
+3. **One coherent unknown per probe.** Technical feasibility, correctness under retries, throughput at scale, and human usability are four different questions — passing one never proves the others.
 
 ## Workflow
 
-### 1. Isolate the assumption
-
-Split a vague claim such as "this dashboard will work" into the unknown governing the
-next decision. Test one coherent question at a time. Separate technical feasibility,
-correctness, performance, usability, and demand; evidence for one does not establish the others.
-
-### 2. Choose a discriminating experiment
-
-Exercise the real mechanism that could fail. Define expected results independently of
-the implementation under test, using the relevant specification, raw inputs, or known
-control. A simulation can isolate a mechanism; identify which boundaries it replaces.
-Include a negative or boundary case when it helps distinguish success from a broken harness.
-
-Use the smallest scope that can separate the credible explanations. A tiny happy-path
-demo cannot establish reliability at scale. An agent's simulated user cannot establish
-real human usability or market demand.
-
-### 3. Run within the limits
-
-Execute the stated experiment. Record relevant configuration, code revision or dirty
-scope, input data, commands, observations, and errors without retaining secrets. Keep
-direct observations separate from interpretation. Diagnose obvious harness failures before
-attributing them to the system. Stop when the question is answered or a limit is reached.
-
-If the question or method must change, explain why and update the experiment record before
-the new run. Preserve the earlier result. Do not move the success criteria after seeing an
-unfavorable outcome or repeatedly enlarge the experiment until it succeeds.
-
-### 4. Interpret the evidence
-
-Return **supported within the tested scope**, **contradicted**, or **inconclusive**.
-Identify alternatives the experiment did not rule out. A failed setup or exhausted
-budget may leave the underlying claim inconclusive. A failed approach is useful evidence;
-it is not permission to implement a different approach.
-
-Explain the consequence for the decision. Return to `decide` if a tradeoff remains;
-otherwise state the next step. After cleanup, carry the result into further work that
-was already authorized. Reaching the experiment's limit ends the experiment, not the
-user's larger task.
-
-### 5. Clean up and deliver
-
-Stop owned processes, remove temporary state, and check the baseline you recorded before
-the run. Preserve user changes. Report anything intentionally retained or not restored;
-cleanup failures remain outstanding work, not a successful closeout.
-
-Summarize evidence before leaving scratch behind. Retain useful code only through an
-explicit handoff into the requested implementation or artifact; experimental shortcuts
-do not silently become production dependencies.
-
-For a chain, use [WORKFLOWS.md](../../WORKFLOWS.md). Probe is also a complete standalone
-workflow; no prior `decide` run or follow-on build is required.
+1. **Isolate & pre-register:** Narrow a vague worry (*"will this streaming pipeline work?"*) to the sharpest Flip Variable and lock the pre-registered truth table above. Check baseline git/workspace state so cleanup touches *only* probe-owned artifacts.
+2. **Run inside the sandbox & limits:** Execute against temporary local dirs, disposable fixtures, or sandbox environments (never live prod or shared real-user state). Record exact revision/dirty scope, commands, inputs, and raw outputs without leaking secrets. Separate direct observations from interpretation; rule out harness bugs before blaming the system.
+3. **Score honestly without goalpost-shifting:** Return **`supported within tested scope`**, **`contradicted`**, **`inconclusive`**, or **`unrun plan`**. If the method needs to change mid-run, preserve the original result and log why before re-running — never widen or tweak thresholds until a favorite idea turns green. A contradicted hypothesis is a successful probe, not permission to silently implement an alternative.
+4. **Clean up & return to the decision:** Stop owned background processes, remove temporary files/state, verify baseline restoration (never broad `git reset` over user work), and report anything intentionally kept or uncleaned. State the exact consequence for the decision (returning to `decide` or continuing already-authorized work via [WORKFLOWS.md](../../WORKFLOWS.md)). Experimental shortcuts never silently become production dependencies.
 
 ## Output
 
 ```text
-Question / decision: <what was being tested and why>
-Status: <supported within scope | contradicted | inconclusive | unrun plan>
-Method and limits: <setup, independent check, attempts, environment>
-Observed: <results with commands, inputs, or other repeatable evidence>
-Meaning: <what follows; what remains unproven>
-Next: <decision consequence and authorized action, if any>
-Cleanup: <baseline restored; retained artifacts or outstanding state>
+Probe: <Flip Variable & decision informed>
+Verdict: <supported within tested scope | contradicted | inconclusive | unrun plan>
+Setup & fidelity: <real scary boundary tested; what remained simplified; negative control result>
+Observed: <exact commands, inputs, raw results>
+Meaning & boundary: <what this settles for the decision; what remains unproven>
+Cleanup: <baseline verified restored | retained paths | outstanding cleanup>
+Next: <decision consequence and authorized action>
 ```
 
-An unrun plan uses prospective language and states which access or authorization is missing.
+## Gotchas
 
-## Worked instances — hypothetical calibration
+- **The toy-spike mirage:** Testing a 20-line script with hardcoded mock JSON when the real risk is real API pagination, auth expiry, or concurrent locks. Always test the scary boundary live in isolation.
+- **False-green harness:** Skipping the negative control and celebrating a `0` exit code from a broken assertion that never actually ran.
+- **Stealth implementation:** Letting a "quick spike" mutate production files or creep into building the whole feature without authorization. Keep probe code in disposable scratch until promoted explicitly.
+- **Roleplaying human usability:** An agent simulating a frustrated user is not a usability test. Without real authorized participants, deliver an unrun trial plan or clearly labeled heuristic review.
+- **Overclaiming scope:** A single happy-path event succeeding proves *path feasibility*, not concurrency safety or latency at 100× load. Bound every verdict strictly to tested conditions.
 
-These illustrate different evidence needs. Choose a fresh method for the actual question.
+## Quality Gate
 
-### Can an event be followed across an agent system?
+A probe passes only if:
 
-Before designing a live observation interface, send a synthetic event through an isolated
-real pipeline and check that its identifier, timestamps, and outcome reach the read side.
-Include a retry to test whether repeated delivery remains recognizable. Define required
-fields and acceptable delay before running. Report missing correlation as evidence
-against the current mechanism; a single successful trace supports that path's feasibility,
-while throughput, reliability, and operator usefulness remain unproven. Remove test state.
+1. The hypothesis was falsifiable and tied to a named decision with pre-registered PASS/FAIL thresholds (zero-VOI probes aborted).
+2. The scariest physical boundary ran un-mocked in safe isolation (or the probe honestly returned an `unrun plan`), and a negative control proved the check can fail.
+3. Raw observations stay cleanly separated from inference, and the verdict stays strictly inside tested conditions.
+4. Probe-owned processes and scratch state are verified cleaned up with zero collateral damage to user work.
 
-### Does a revised guide help someone complete an onboarding task?
-
-Define the task, completion criterion, allowed assistance, and comparison with the existing
-guide before the trial. If an authorized participant is available, observe the task and
-record completion, assistance, and where they hesitate. State the sample and limits;
-one participant does not prove a general improvement. Without participant access, deliver
-an unrun plan or a clearly labeled editorial check. Do not manufacture observations or
-substitute an agent role-play for a human trial. Contacting someone requires authorization.
-
-## Quality gate
-
-1. The assumption is falsifiable and its answer changes a named decision.
-2. Outcomes, scope, resource limits, authority, and cleanup were defined before execution.
-3. The experiment tests the relevant mechanism and names its independent evidence.
-4. Execution status and direct observations are distinguishable from inference.
-5. The conclusion stays within the tested conditions and returns a decision consequence.
-6. Owned state is cleaned up or precisely reported as outstanding; user work is preserved.
-
-The worst failure is a successful-looking demo that leaves the important assumption
-untested. If the method cannot distinguish the outcomes, revise it before running. If the
-result is overstated, narrow the conclusion. Run again only when a justified question and
-the remaining authorization and limits support it; never loop to manufacture confidence.
+If the setup could not distinguish PASS from FAIL or the conclusion outruns the tested scope, narrow the claim or fix the probe before delivering.
