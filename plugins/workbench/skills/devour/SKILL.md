@@ -21,9 +21,10 @@ Use this skill when the user asks for any of these:
 - "devour refresh" / "refresh the map"
 - "what changed since we last understood this system?"
 
-There is also a two-brain variant, triggered by `devour collab` (e.g. `/devour collab`,
-`$devour collab`, optionally scoped: `devour collab src/api`). It runs one Claude and one
-Codex over the same code and makes them cross-examine each other. See **Collab Mode** below.
+There is also a multi-brain variant, triggered by `devour collab` (e.g. `/devour collab`,
+`$devour collab`, optionally scoped: `devour collab src/api`). It runs two decorrelated
+harnesses (e.g. Codex + Claude, Antigravity + Codex, or Antigravity + Claude) over the
+same code and makes them cross-examine each other. See **Collab Mode** below.
 Everything in this skill is the solo path unless that section says otherwise.
 
 Also use it when a future task clearly needs deep repo context before implementation, especially if the user is asking for a risky feature, migration, refactor, debug session, or integration.
@@ -93,7 +94,7 @@ Before deep study:
    you study, and note what has drifted since it was written.
 3. Check current git branch and dirty state; do not disturb unrelated changes.
 4. Identify workspace shape: monorepo, app folders, packages, services, generated folders, vendored dependencies, docs, and scripts.
-5. Read top-level orientation files first: README, AGENTS, CLAUDE, VISION.md (the project's stated intent, when present), package manifests, build files, env examples, docs indexes, and architecture notes.
+5. Read top-level orientation files first: README, AGENTS, CLAUDE, GEMINI, VISION.md (the project's stated intent, when present), package manifests, build files, env examples, docs indexes, and architecture notes.
 6. Ask at most one concise question only if the goal or safety boundary is genuinely ambiguous.
 
 ## Refresh workflow
@@ -308,9 +309,10 @@ checkpoint instead of zero.
 
 ## Collab Mode
 
-Triggered by `devour collab`. Solo devour is one mind. Collab runs two *different* minds —
-one Claude, one Codex — over the same code, because their blindspots are **decorrelated**:
-two of the same harness miss the same things; one of each do not. The point is not
+Triggered by `devour collab`. Solo devour is one mind. Collab runs two *different*
+harnesses — chosen from **Codex**, **Claude Code**, and **Antigravity (`agy`)** — over
+the same code, because their model families and blindspots are **decorrelated**: two of
+the same harness miss the same things; two distinct harnesses do not. The point is not
 throughput. It is catching what a single model is structurally blind to.
 
 ### Roles
@@ -318,10 +320,10 @@ throughput. It is catching what a single model is structurally blind to.
 - **Conductor** — the harness you invoked from. It does *not* devour. It launches the two
   brains, carries messages between them, and merges as a disinterested third party.
   Neutrality is the job: a conductor that also devoured would defend its own atlas.
-- **Two brains** — always one Claude and one Codex, never two of a kind. Whichever harness
-  is conducting, the *other* is spawned as the second brain, and the conductor's own
-  harness is spawned as a fresh, separate process for the first brain — never the
-  conductor's live session — so neither brain is also the judge.
+- **Two brains** — always two distinct harnesses (never two of a kind):
+  - Default pair from Claude or Codex: **Codex + Claude** (or **Antigravity** if one is unavailable or requested).
+  - Default pair from Antigravity (`agy`): **Antigravity + Codex** (or **Antigravity + Claude**, or all three if the user explicitly asks for 3-way collab).
+  - Whenever the conductor's own harness is one of the brains, spawn it as a fresh, separate process — never the conductor's live session — so neither brain is also the judge.
 
 Both brains run **read-only**. The conductor owns every file write; `MAP.md` stays
 devour's only repo mutation.
@@ -336,12 +338,13 @@ is forced to confront the other's.
 
 **Round 1 — Independent (blind).** Each brain devours the scope alone and emits a Devour
 Atlas. Neither sees the other. `file:line` references are mandatory here — they are what
-let the peer verify in round 2. Run the two in parallel (background the first, run the
-second alongside, join when both land):
+let the peer verify in round 2. Run the two chosen harnesses in parallel (background the
+first, run the second alongside, join when both land):
 
 ```text
 codex exec -s read-only -C <repo> -o <scratch>/atlas-codex.md  "$(cat <scratch>/brief.md)"
 claude -p --permission-mode plan "$(cat <scratch>/brief.md)"  > <scratch>/atlas-claude.md
+agy -p --mode plan "$(cat <scratch>/brief.md)"                > <scratch>/atlas-agy.md
 ```
 
 **Round 2 — Critique.** The conductor hands each brain the *other's* atlas: "Re-enter the
@@ -377,14 +380,14 @@ model ids.
   and the output format into `brief.md`, so each brain runs a real devour without
   depending on this skill being loaded in its host.
 - **Read-only asymmetry, by design.** Codex's read-only sandbox can still run read-only
-  probes (grep, tests that do not write); Claude in plan mode reads and reasons but will
-  not run probes headless. If a probe matters, the conductor runs it and feeds the result
-  into round 2. Note this rather than pretend symmetry.
+  probes (grep, tests that do not write); Claude and Antigravity in `plan` mode read and
+  reason without running mutating probes headless. If a probe matters, the conductor runs
+  it and feeds the result into round 2. Note this rather than pretend symmetry.
 - **Cost.** Roughly 2x a full devour plus the exchange, so it is opt-in. For a quick map,
   plain `devour` is right; reach for collab when the map must be *trusted* — before a risky
   migration, an unfamiliar inherited repo, or a foundation audit.
-- **Host-agnostic.** Invoked from Claude → conductor Claude, brains `claude -p` +
-  `codex exec`. Invoked from Codex → mirror image. Same contract either way.
+- **Host-agnostic.** Invoked from Antigravity, Claude, or Codex — the conductor stays
+  neutral and spawns two distinct headless harnesses under the same contract.
 
 ## Quality Gate
 

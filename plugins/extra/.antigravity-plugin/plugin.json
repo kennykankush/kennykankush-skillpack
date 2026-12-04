@@ -1,0 +1,29 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "extra",
+  "displayName": "Extra",
+  "version": "0.5.0",
+  "description": "Personal workflows outside Workbench: conversation work-trail reconstruction, evidence-backed contribution sweeps, and narrated Cap demo editing.",
+  "suggestedPrompts": [
+    "Reconstruct my work trail from conversation logs day by day.",
+    "Run a testament contribution sweep for this project.",
+    "Edit this screen recording into a narrated Cap demo with manual zooms and captions."
+  ],
+  "author": {
+    "name": "kennykankush",
+    "url": "https://github.com/kennykankush"
+  },
+  "homepage": "https://github.com/kennykankush/skillpack/tree/main/plugins/extra",
+  "repository": "https://github.com/kennykankush/skillpack",
+  "license": "MIT",
+  "keywords": [
+    "workflow",
+    "trail",
+    "obsidian",
+    "testament",
+    "contributions",
+    "cap",
+    "video",
+    "narration"
+  ]
+}

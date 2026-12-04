@@ -1,6 +1,6 @@
 ---
 name: memory-scriber
-description: Capture a conversation's essence into the active host's memory directory, and recall it back like a colleague - not a database. Use at the tail end of a substantive session ("log this", "memory-scribe this"), progressively during one ("scribe as we go", "checkpoint this"), or in reverse when the user asks "where did we leave off", "what do you remember about this project", "pick up the thread". Supports Codex with a Workbench project-memory convention and Claude Code project memory without assuming the two plugin runtimes share state.
+description: Capture a conversation's essence into the active host's memory directory (or shared ~/.agents/memories/), and recall it back like a colleague - not a database. Use at the tail end of a substantive session ("log this", "memory-scribe this"), progressively during one ("scribe as we go", "checkpoint this"), or in reverse when the user asks "where did we leave off", "what do you remember about this project", "pick up the thread". Supports Antigravity (agy), Claude Code, Codex, and universal .agents runtimes without assuming runtimes share state unless requested.
 ---
 
 # Session Log
@@ -74,22 +74,46 @@ crash-safe. Three layers:
 
 ## Host selection
 
-Codex and Claude Code do not share one installed plugin runtime. This repo can ship one shared skill source, but each host installs and caches it separately:
+Agent runtimes do not automatically share one memory store. Even when they load this same skill source, each host keeps its own state unless the user opts into the shared `.agents` home:
 
-- Codex plugin cache: `~/.codex/plugins/cache/...`
-- Claude plugin cache: `~/.claude/plugins/cache/...`
+- Antigravity (`agy` CLI / App / IDE): `~/.gemini/config/memories/projects/{project-slug}/memory/` (shared across all three Antigravity surfaces)
+- Codex: `~/.codex/memories/projects/{project-slug}/memory/`
+- Claude Code: `~/.claude/projects/{project-slug}/memory/`
+- Shared / Universal (`.agents`): `~/.agents/memories/projects/{project-slug}/memory/` (neutral cross-runtime home for users switching between Antigravity, Claude Code, Codex, Cursor, OpenCode, Gemini CLI, etc.)
 
-Before writing memory, choose the active host:
+Before writing memory, choose the active host (or shared `.agents` if the user already keeps memories there or asks for cross-host memory):
 
+- **Antigravity (`agy`):** active session runs under `~/.gemini/antigravity-cli/`, `~/.gemini/antigravity/`, or `~/.gemini/antigravity-ide/`, or invoked via `/memory-scriber` in Antigravity.
 - **Codex:** invoked from Codex, especially as `$workbench:memory-scriber`, or the current runtime exposes Codex context.
 - **Claude Code:** invoked from Claude Code, especially through `/session-log`, `/workbench:*`, or Claude project/session paths.
-- **Ambiguous:** ask the user whether to write Codex memory or Claude memory.
+- **Shared `.agents` / Other hosts (Cursor, OpenCode, Gemini CLI, Copilot, Windsurf, etc.):** if `~/.agents/memories/projects/{project-slug}/memory/` already exists, prefer it; otherwise use the host's configured project memory directory if one exists, or offer `~/.agents/memories/projects/{project-slug}/memory/`.
+- **Ambiguous:** ask the user which memory store to write to.
 
-Write to exactly one host by default. Do not mirror between Codex and Claude unless the user explicitly asks.
+During **Recall**, check the active host's project memory first; if it is empty and `~/.agents/memories/projects/{project-slug}/memory/` exists, read from there and note where it came from.
+
+Write to exactly one store by default. Do not mirror across hosts unless the user explicitly asks.
 
 ## Output
 
 Use the active host's memory store.
+
+### Antigravity (`agy`) output
+
+Antigravity shares `~/.gemini/config/` across Antigravity CLI, Antigravity App (2.0), and Antigravity IDE. Store project memories under:
+
+```text
+~/.gemini/config/memories/projects/{project-slug}/memory/
+```
+
+Derive `{project-slug}` from the absolute project path by replacing `/` with `-`.
+
+Write:
+
+1. `~/.gemini/config/memories/projects/{project-slug}/memory/{YYYY-MM-DD}_{session-title}.md` - full reflective session file.
+2. `~/.gemini/config/memories/projects/{project-slug}/memory/MEMORY.md` - concise project memory index.
+3. `~/.gemini/config/memories/MEMORY.md` - global router/index pointing to project memory folders.
+
+Create directories and files if needed.
 
 ### Codex output
 
@@ -151,9 +175,21 @@ Write:
 
 Create the `memory/` directory and `MEMORY.md` if needed.
 
-### Other hosts
+### Shared `.agents` & other hosts
 
-Use the host's configured project memory directory if one exists. If no host-native memory path is known, ask the user where to write the memory instead of inventing a hidden global path.
+For multi-runtime workflows (or hosts without a native project-memory directory such as Cursor, OpenCode, Gemini CLI, Windsurf, or Copilot), use the neutral `.agents` project memory home (with user confirmation on first use):
+
+```text
+~/.agents/memories/projects/{project-slug}/memory/
+```
+
+Write:
+
+1. `~/.agents/memories/projects/{project-slug}/memory/{YYYY-MM-DD}_{session-title}.md` - full reflective session file.
+2. `~/.agents/memories/projects/{project-slug}/memory/MEMORY.md` - concise project memory index.
+3. `~/.agents/memories/MEMORY.md` - optional global router/index pointing to project memory folders.
+
+If a host exposes its own configured project memory directory and the user prefers that, use it instead of inventing a hidden global path.
 
 Ask the user for a title or suggest one.
 
@@ -195,8 +231,10 @@ Do not put the full reflective session in `raw_memories.md` by default. Full ent
 
 Append a compact entry near the top of the relevant project index:
 
+- Antigravity: `~/.gemini/config/memories/projects/{project-slug}/memory/MEMORY.md`
 - Codex: `~/.codex/memories/projects/{project-slug}/memory/MEMORY.md`
 - Claude Code: `~/.claude/projects/{project-slug}/memory/MEMORY.md`
+- Shared `.agents`: `~/.agents/memories/projects/{project-slug}/memory/MEMORY.md`
 
 Use a `## Human-authored session memories` section. If that section does not exist, create it below any existing title/frontmatter and above generated index material.
 
@@ -207,30 +245,25 @@ Keep this entry short enough for future sessions to scan quickly:
 
 Source: `{path to full entry}`
 Project: `{project path}`
-Host: `{codex | claude-code | other}`
+Host: `{antigravity | codex | claude-code | agents | other}`
 
 {2-5 sentences: the durable thing future agents should remember. Capture working style, decisions, taste signals, product direction, constraints, and where the thread left off.}
 ```
 
 ### Full entry
 
-For Codex, write this entry as:
+Write the entry to the chosen store's `{YYYY-MM-DD}_{session-title}.md`:
 
-```text
-~/.codex/memories/projects/{project-slug}/memory/{YYYY-MM-DD}_{session-title}.md
-```
-
-For Claude Code, write this entry as:
-
-```text
-~/.claude/projects/{project-slug}/memory/{YYYY-MM-DD}_{session-title}.md
-```
+- Antigravity: `~/.gemini/config/memories/projects/{project-slug}/memory/{YYYY-MM-DD}_{session-title}.md`
+- Codex: `~/.codex/memories/projects/{project-slug}/memory/{YYYY-MM-DD}_{session-title}.md`
+- Claude Code: `~/.claude/projects/{project-slug}/memory/{YYYY-MM-DD}_{session-title}.md`
+- Shared `.agents`: `~/.agents/memories/projects/{project-slug}/memory/{YYYY-MM-DD}_{session-title}.md`
 
 ```markdown
 ---
 session: {YYYY-MM-DD}-{session-title}
 description: {One line - what happened and why it matters}
-source: {codex | claude-code | other}
+source: {antigravity | codex | claude-code | agents | other}
 project: {project path}
 ---
 
@@ -301,9 +334,10 @@ Match the substance. Some sessions need 3 paragraphs, some need 30.}
   grows, collapse older entries to a single line each — the dated files keep the full
   residue; the index is the retrieval signal, not the archive.
 - **Point at repo artifacts, never duplicate them.** If the session changed `VISION.md`,
-  `MAP.md`, or `AUDIT.md` (or any repo-owned document), the memory references them —
-  "we adopted the hospital twin, see VISION.md" — and never copies their content. Repo
-  truth lives in the repo; the memory keeps what it *meant*.
+  `MAP.md`, `AUDIT.md`, or froze a substantiated spec/research note under `immortalise/` (or
+  any repo-owned document), the memory references them — "we adopted the hospital twin, see
+  VISION.md; scour falsifications frozen in immortalise/..." — and never copies their content.
+  Repo truth lives in the repo; the memory keeps what it *meant*.
 - **Recall never fabricates.** No memory for this project means saying so. Another
   project's residue is never presented as this one's.
 - **Checkpoints are drafts.** They exist to survive a crash, not to accumulate.
@@ -311,34 +345,19 @@ Match the substance. Some sessions need 3 paragraphs, some need 30.}
 
 ## Gathering
 
-1. **Host:** Determine whether the current runtime is Codex, Claude Code, or another host. If ambiguous, ask.
+1. **Host:** Determine whether the current runtime is Antigravity (`agy`), Codex, Claude Code, shared `.agents`, or another host. If ambiguous, ask.
 2. **Project path:** Use the current working directory as the project path unless the user supplied a different project root.
 3. **Project slug:** Convert the absolute project path to a slug by replacing `/` with `-`.
-4. **Memory root:** Create the active host's project memory directory if needed.
-5. **Session transcript:** In Codex, use the current visible thread as the source of truth unless a stable local transcript path is available in the environment. If no transcript file is available, put this in the full entry header:
-   ```
-   **Conversation transcript:** `Codex current thread (transcript path unavailable)`
-   ```
-   In Claude Code, look under `~/.claude/projects/{project-slug}/` for the current session transcript if the host exposes one. Claude storage varies by version; if no readable transcript file is available, use the current visible thread and put this in the full entry header:
-   ```
-   **Conversation transcript:** `Claude Code current thread (transcript path unavailable)`
-   ```
-6. **Opening brief:** If a transcript file exists, read the first few lines. Parse structured transcript entries when available, find the first user message, extract the text, and copy it verbatim. If no transcript file exists, use the first user message visible in the current conversation and note that it came from visible context.
+4. **Memory root:** Create the active store's project memory directory if needed.
+5. **Session transcript:**
+   - In **Antigravity**, the current conversation transcript lives at `<appDataDir>/brain/<conversation-id>/.system_generated/logs/transcript.jsonl` (where `<appDataDir>` is `~/.gemini/antigravity-cli`, `~/.gemini/antigravity`, or `~/.gemini/antigravity-ide`). Read the first `USER_INPUT` entry (stripping `<USER_REQUEST>` wrapper tags) for the verbatim opening brief, or fall back to the visible thread if unavailable.
+   - In **Codex**, use the current visible thread as the source of truth unless a stable local transcript path is available in the environment. If no transcript file is available, record `Codex current thread (transcript path unavailable)`.
+   - In **Claude Code**, look under `~/.claude/projects/{project-slug}/` for the current session transcript if the host exposes one; otherwise record `Claude Code current thread (transcript path unavailable)`.
+   - In **other hosts**, use the exposed transcript path if readable, or the visible thread.
+6. **Opening brief:** If a transcript file exists, read the first few lines, find the first user message, extract the text, and copy it verbatim. If no transcript file exists, use the first user message visible in the current conversation and note that it came from visible context.
 7. **Middle section:** Write from what you experienced in the conversation. You were there.
 8. **Journey:** Reconstruct chronologically from the conversation flow.
 
 ## After
 
-Tell the user which host you wrote memory for and the exact paths updated.
-
-For Codex:
-
-- `~/.codex/memories/MEMORY.md`
-- `~/.codex/memories/raw_memories.md`
-- `~/.codex/memories/projects/{project-slug}/memory/MEMORY.md`
-- `~/.codex/memories/projects/{project-slug}/memory/{YYYY-MM-DD}_{session-title}.md`
-
-For Claude Code:
-
-- `~/.claude/projects/{project-slug}/memory/MEMORY.md`
-- `~/.claude/projects/{project-slug}/memory/{YYYY-MM-DD}_{session-title}.md`
+Tell the user which store you wrote memory to and the exact paths updated (for example, Antigravity `~/.gemini/config/memories/projects/{project-slug}/memory/...`, Codex `~/.codex/memories/...`, Claude Code `~/.claude/projects/{project-slug}/memory/...`, or shared `~/.agents/memories/projects/{project-slug}/memory/...`).

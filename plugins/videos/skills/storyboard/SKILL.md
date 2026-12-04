@@ -1,6 +1,7 @@
 ---
 name: storyboard
-description: Create cohesive storyboard frames for product-launch and SaaS motion-graphics videos. Use when the user asks for storyboard frames, product-launch motion-design stills, AI-video-ready frame batches, Gemini/Omni/Higgsfield image batches, or wants screenshots converted into a polished launch-film sequence. Must be paired with Codex `$imagegen` / built-in image_gen for every generated frame.
+description: Create cohesive storyboard frames for product-launch and SaaS motion-graphics videos. Use when the user asks for storyboard frames, product-launch motion-design stills, AI-video-ready frame batches, Gemini/Omni/Higgsfield image batches, or wants screenshots converted into a polished launch-film sequence. Pairs with the active host's native image generator (Antigravity `image-generator` subagent, Codex `$imagegen` / `image_gen`, or a configured image-gen tool) for every generated frame.
+compatibility: Requires an image-generation backend (Antigravity image-generator subagent, Codex imagegen, or headless delegation)
 ---
 
 # Storyboard - Product-Launch Motion Frame Director
@@ -9,14 +10,17 @@ This skill turns product screenshots, brand assets, and taste references into a 
 
 It is intentionally opinionated: a storyboard frame is not just an image. It is a production still that must preserve product truth, match the visual system, and imply motion.
 
-## Required Companion Skill
+## Required Image-Generation Backend
 
-In Codex, this skill must be used together with `$imagegen` / the built-in `image_gen` workflow.
+Every storyboard frame must come from a real image-generation backend — choose the one native to the active host:
 
-- When this skill activates, explicitly load/use the `imagegen` skill before generating frames.
-- Announce the pairing as `videos:storyboard` + `imagegen` so the user knows generation is coming from Codex imagegen.
-- Use `imagegen` for every storyboard frame.
-- Generate new frames or regenerate failed frames.
+- **Antigravity (`agy`):** invoke the built-in `image-generator` subagent (`invoke_subagent` with `TypeName: "image-generator"`), passing the reference screenshots, real brand assets, and the compact frame brief. Announce the pairing as `videos:storyboard` + `image-generator`.
+- **Codex:** load and pair with `$imagegen` / built-in `image_gen` before generating frames. Announce the pairing as `videos:storyboard` + `imagegen`.
+- **Claude Code or hosts without native image generation:** use a configured image-generation MCP if available, or route frame generation to `agy -p` / Codex headless. The calling host may plan and review, while the image backend owns generation.
+
+Non-negotiable generation discipline across every backend:
+
+- Generate new frames or regenerate failed frames through the image backend.
 - Do not manually edit, composite, patch, overlay, or append to storyboard frames with ImageMagick, HTML/CSS, SVG, canvas, Photoshop automation, or local scripts.
 - Do not manually place logos, text, UI, flags, buttons, or corrections onto generated frames.
 - If a generated frame mutates a logo, misspells text, uses fake UI, or breaks the visual system, reject it and regenerate with a narrower prompt.
@@ -29,8 +33,6 @@ Allowed local file operations:
 - write prompt logs and storyboard notes
 - create contact sheets from final frames for review
 - create upload-ready folders that only contain copies of final generated frames
-
-If this skill is invoked from Claude Code or another host that does not have Codex imagegen available, route the generation work to Codex/headless. The host may plan and review, but Codex owns frame generation.
 
 ## Activation
 
@@ -270,7 +272,7 @@ Inspect source assets and summarize:
 
 Generate one baseline frame first.
 
-Use `$imagegen` / built-in `image_gen`. Keep the prompt concise but precise. Do not over-expand; longer prompts can make video and image tools worse.
+Use the active host's image-generation backend (Antigravity `image-generator` subagent, Codex `$imagegen` / `image_gen`, or delegated backend). Keep the prompt concise but precise. Do not over-expand; longer prompts can make video and image tools worse.
 
 ### Step 3 - Inspect
 
@@ -454,13 +456,13 @@ Example:
 Make a clean SaaS product launch motion-graphics video using the attached screenshots as the visual style and storyboard. Keep it faithful to the screenshots with subtle UI motion, dark teal gradients, crisp product elements, and no extra scenes, people, stadium footage, fake logos, or invented text.
 ```
 
-## Claude Code / Codex Headless Note
+## Cross-Host Delegation Note
 
-This skill is Codex-native when frame generation is required because it depends on Codex `$imagegen` / built-in `image_gen`.
+Antigravity (`image-generator` subagent) and Codex (`$imagegen` / `image_gen`) can execute the entire storyboard loop natively.
 
-If a non-Codex host invokes this skill:
+If a host without native image generation (such as Claude Code without an image MCP) invokes this skill:
 
 1. Plan and inspect source assets locally if possible.
-2. Ask Codex/headless to perform imagegen frame generation.
+2. Delegate frame generation to Antigravity (`agy -p`) or Codex headless.
 3. Preserve this skill's no-manual-edit rule.
 4. Return generated frame paths, prompt logs, and contact sheets to the calling host.

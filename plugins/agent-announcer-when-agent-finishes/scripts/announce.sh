@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
-# Announces via TTS which Ghostty tab a Claude/Codex agent finished in,
+# Announces via TTS which Ghostty tab a Claude/Codex/Antigravity agent finished in,
 # plus a one-sentence handover summary generated from the agent's actual output.
 #
-# Invoked from Claude Code Stop/Notification hooks and Codex CLI Stop hook.
+# Invoked from Claude Code Stop/Notification hooks, Codex CLI Stop/PermissionRequest hooks,
+# and Antigravity (agy) Stop hooks.
 #
 # Usage:
-#   bash tab-tts.sh claude-stop          # Claude Code Stop event
-#   bash tab-tts.sh claude-notification  # Claude Code Notification event
-#   bash tab-tts.sh codex                # Codex CLI Stop event
-#   bash tab-tts.sh codex-permission     # Codex CLI PermissionRequest event
+#   bash announce.sh claude-stop          # Claude Code Stop event
+#   bash announce.sh claude-notification  # Claude Code Notification event
+#   bash announce.sh codex                # Codex CLI Stop event
+#   bash announce.sh codex-permission     # Codex CLI PermissionRequest event
+#   bash announce.sh agy-stop             # Antigravity (agy) Stop event
 #
 # Env (read from ~/.config/tab-tts/env if present):
 #   TAB_TTS_PROVIDER        "auto" (default), "qwen", "elevenlabs", "openai", or "say"
@@ -61,6 +63,14 @@ HOOK_START_MS=$(now_ms)
 RUN_ID="${INVOKER}-$(date +%s)-$$-${RANDOM}"
 TIMING_LOG="${TAB_TTS_TIMING_LOG:-/tmp/tab-tts-timings.jsonl}"
 
+emit_hook_exit() {
+  # Antigravity Stop hooks require a JSON response on stdout to allow stopping cleanly.
+  case "$INVOKER" in
+    agy|agy-stop) printf '{}\n' ;;
+  esac
+  exit "${1:-0}"
+}
+
 # ---- debounce ----
 DEBOUNCE_SEC="${TAB_TTS_DEBOUNCE_SEC:-2}"
 LOCK="/tmp/tab-tts-lastfire"
@@ -79,7 +89,7 @@ if [ "$((NOW - LAST))" -lt "$DEBOUNCE_SEC" ]; then
       --argjson debounce_gap_sec "$((NOW - LAST))" \
       '{ts:$ts,run_id:$run_id,invoker:$invoker,status:$status,hook_start_ms:$hook_start_ms,debounce_gap_sec:$debounce_gap_sec}' >> "$TIMING_LOG" 2>/dev/null
   fi
-  exit 0
+  emit_hook_exit 0
 fi
 echo "$NOW" > "$LOCK"
 
@@ -90,7 +100,27 @@ if [ ! -t 0 ]; then
 fi
 STDIN_DONE_MS=$(now_ms)
 
-echo "[$(date)] invoker=$INVOKER pwd=$PWD term=${TERM_PROGRAM:-} mode=$MODE stdin_len=${#STDIN_JSON}" >> "$LOG"
+# Antigravity runs plugin hooks with PWD=<plugin-root>, passing the real workspace in .cwd
+AGENT_CWD="$PWD"
+if [ -n "$STDIN_JSON" ] && command -v jq >/dev/null; then
+  PAYLOAD_CWD=$(printf '%s' "$STDIN_JSON" | jq -r '.cwd // empty' 2>/dev/null)
+  [ -n "$PAYLOAD_CWD" ] && AGENT_CWD="$PAYLOAD_CWD"
+fi
+
+# In Antigravity, do not announce user-canceled turns
+case "$INVOKER" in
+  agy|agy-stop)
+    if [ -n "$STDIN_JSON" ] && command -v jq >/dev/null; then
+      TERM_REASON=$(printf '%s' "$STDIN_JSON" | jq -r '.terminationReason // empty' 2>/dev/null)
+      if [ "$TERM_REASON" = "USER_CANCELED" ]; then
+        echo "[$(date)] skipped agy USER_CANCELED" >> "$LOG"
+        emit_hook_exit 0
+      fi
+    fi
+    ;;
+esac
+
+echo "[$(date)] invoker=$INVOKER pwd=$AGENT_CWD term=${TERM_PROGRAM:-} mode=$MODE stdin_len=${#STDIN_JSON}" >> "$LOG"
 
 # ---- find parent tty SYNC (subshell loses parent chain) ----
 TTY=""
@@ -114,7 +144,7 @@ TAB=""
 if ! tab_tts_falsey "${TAB_TTS_TAB_DETECT:-0}" && [ "${TERM_PROGRAM:-}" = "ghostty" ]; then
   TAB=$(osascript 2>>"$LOG" <<APPLESCRIPT
 on run
-  set targetCwd to "$PWD"
+  set targetCwd to "$AGENT_CWD"
   set AppleScript's text item delimiters to "/"
   set cwdBase to last text item of targetCwd
   set AppleScript's text item delimiters to ""
@@ -334,6 +364,45 @@ if [ "$MODE" = "summary" ] && [ -n "$STDIN_JSON" ] && command -v jq >/dev/null; 
       USER_MSG=$(codex_user_msg_from_payload)
       [ -n "$USER_MSG" ] || USER_MSG=$(codex_user_msg_from_session)
       ;;
+    agy|agy-stop)
+      USER_MSG=$(printf '%s' "$STDIN_JSON" | jq -r '.lastUserInput // empty' 2>/dev/null)
+      TRANSCRIPT=$(printf '%s' "$STDIN_JSON" | jq -r '.transcriptPath // .transcript_path // empty' 2>/dev/null)
+      if [ -n "$TRANSCRIPT" ] && [ -r "$TRANSCRIPT" ]; then
+        TURN_JSON=$(jq -sc '
+          def clean_user:
+            (. // "")
+            | gsub("<USER_REQUEST>\\n?"; "")
+            | gsub("\\n?</USER_REQUEST>"; "")
+            | gsub("<ADDITIONAL_METADATA>[\\s\\S]*"; "")
+            | gsub("^\\s+|\\s+$"; "");
+          . as $all
+          | ([range(0; length) as $i | select($all[$i].type == "USER_INPUT") | $i] | last // -1) as $u
+          | $all[($u + 1):] as $turn
+          | ($turn | map(select(.type == "PLANNER_RESPONSE") | (.tool_calls // [])[])) as $uses
+          | ($turn
+             | map(select(.type == "GENERIC") | (.content // "") | tostring)
+             | join("\n") | split("\n") | map(select(length > 0))) as $lines
+          | ($lines | map(select(test("(?i)error|fail(ed|ure)?|exception|traceback|denied|warning|passed|refused"))) | .[0:6] | map(.[0:120])) as $hits
+          | {
+              evidence: ((if ($hits | length) > 0 then $hits else ($lines | .[-2:] | map(.[0:120])) end) | join(" ; ")),
+              text: ($turn
+                | map(select(.type == "PLANNER_RESPONSE") | (.content // "") | tostring)
+                | map(select(. != "")) | join(" ... ")),
+              fallback_text: ($all
+                | map(select(.type == "PLANNER_RESPONSE") | (.content // "") | tostring)
+                | map(select(. != "")) | last // ""),
+              user: (if $u >= 0 then ($all[$u].content | clean_user) else "" end),
+              tools: ((($uses | group_by(.name) | map("\(.[0].name) x\(length)") | join(", ")) +
+                       (($uses | map((.args.Path? // .args.path? // .args.file_path? // empty) | tostring | gsub("^\"|\"$"; "") | split("/") | last) | map(select(. != "")) | unique | .[0:5]) as $f
+                        | if ($f | length) > 0 then " | files: " + ($f | join(", ")) else "" end)))
+            }' "$TRANSCRIPT" 2>/dev/null)
+        LAST_MSG=$(printf '%s' "$TURN_JSON" | jq -r '.text // ""' 2>/dev/null)
+        [ -n "$LAST_MSG" ] || LAST_MSG=$(printf '%s' "$TURN_JSON" | jq -r '.fallback_text // ""' 2>/dev/null)
+        [ -n "$USER_MSG" ] || USER_MSG=$(printf '%s' "$TURN_JSON" | jq -r '.user // ""' 2>/dev/null)
+        TOOLS=$(printf '%s' "$TURN_JSON" | jq -r '.tools // ""' 2>/dev/null)
+        EVIDENCE=$(printf '%s' "$TURN_JSON" | jq -r '.evidence // ""' 2>/dev/null)
+      fi
+      ;;
   esac
   # Input size is latency-free (parallel prefill) BUT more text degrades the small
   # writer - it stops summarizing and starts continuing the document (echoing prompt
@@ -360,17 +429,17 @@ echo "[$(date)] turn_len=${#LAST_MSG} user_msg_len=${#USER_MSG} tools=[$TOOLS]" 
   # Coalescing key = the agent's session/transcript path (stable across a session's turns),
   # so the dispatcher collapses a burst from ONE agent to its latest line while still serving
   # other agents. Falls back to tty/cwd when no transcript path is present.
-  SESSION_KEY=$(printf '%s' "$STDIN_JSON" | jq -r '.transcript_path // .session_path // .conversation_path // empty' 2>/dev/null)
-  [ -n "$SESSION_KEY" ] || SESSION_KEY="${TTY:-$PWD}"
+  SESSION_KEY=$(printf '%s' "$STDIN_JSON" | jq -r '.transcript_path // .transcriptPath // .session_path // .conversation_path // .conversationId // empty' 2>/dev/null)
+  [ -n "$SESSION_KEY" ] || SESSION_KEY="${TTY:-$AGENT_CWD}"
 
   HTTP=""; STATUS="failed"; LINE=""; SUMMARY_MS=0; RENDER_MS=0
   TTS_START_MS=$(now_ms); AUDIO_READY_MS="$TTS_START_MS"; PLAY_DONE_MS="$TTS_START_MS"
 
   if [ -n "$DISPATCHER" ] && command -v jq >/dev/null && command -v curl >/dev/null; then
     BODY=$(jq -nc \
-      --arg last "$LAST_MSG" --arg user "$USER_MSG" --arg proj "${PWD##*/}" \
+      --arg last "$LAST_MSG" --arg user "$USER_MSG" --arg proj "${AGENT_CWD##*/}" \
       --arg tools "${TOOLS:-}" --arg evidence "${EVIDENCE:-}" \
-      --arg tab "${TAB:-}" --arg cwd "$PWD" --arg session "$SESSION_KEY" --arg mode "$MODE" \
+      --arg tab "${TAB:-}" --arg cwd "$AGENT_CWD" --arg session "$SESSION_KEY" --arg mode "$MODE" \
       '{last_msg:$last,user_msg:$user,project:$proj,tools:$tools,evidence:$evidence,tab:$tab,cwd:$cwd,session:$session,mode:$mode}')
 
     HDRS="/tmp/tab-tts-$$-${RANDOM}.hdr"
@@ -428,7 +497,7 @@ echo "[$(date)] turn_len=${#LAST_MSG} user_msg_len=${#USER_MSG} tools=[$TOOLS]" 
     jq -nc \
       --arg ts "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --arg run_id "$RUN_ID" --arg invoker "$INVOKER" \
       --arg status "$STATUS" --arg provider "dispatcher" --arg http "${HTTP:-}" --arg mode "$MODE" \
-      --arg tab "${TAB:-}" --arg cwd "$PWD" --arg session "$SESSION_KEY" --arg line "$LINE" \
+      --arg tab "${TAB:-}" --arg cwd "$AGENT_CWD" --arg session "$SESSION_KEY" --arg line "$LINE" \
       --argjson hook_start_ms "$HOOK_START_MS" --argjson hook_sync_ms "$HOOK_SYNC_MS" \
       --argjson summary_ms "$SUMMARY_MS" --argjson tts_ms "$TTS_MS" --argjson play_ms "$PLAY_MS" \
       --argjson render_ms "$RENDER_MS" --argjson total_to_play_done_ms "$TOTAL_PLAY_MS" \
@@ -436,4 +505,4 @@ echo "[$(date)] turn_len=${#LAST_MSG} user_msg_len=${#USER_MSG} tools=[$TOOLS]" 
   fi
 ) </dev/null >/dev/null 2>&1 &
 
-exit 0
+emit_hook_exit 0

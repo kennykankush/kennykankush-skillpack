@@ -27,8 +27,12 @@ fi
 
 QUARTO_BIN="$HOME/.local/share/quarto/bin/quarto"
 if [ ! -x "$QUARTO_BIN" ]; then
-  echo "Quarto not installed. Run bootstrap.sh first." >&2
-  exit 1
+  if command -v quarto >/dev/null 2>&1; then
+    QUARTO_BIN="$(command -v quarto)"
+  else
+    echo "Quarto not installed. Run bootstrap.sh first." >&2
+    exit 1
+  fi
 fi
 
 cd "$BUILD"
@@ -59,9 +63,11 @@ if grep -qE '<(link[^>]+rel="stylesheet"[^>]+href|script[^>]+src)="https?://' "$
   echo "" >&2
 fi
 
-# Open in default browser
+# Open in default browser when a desktop session is available
 if command -v open >/dev/null 2>&1; then
   open "$DEST/report.html"
+elif command -v xdg-open >/dev/null 2>&1 && [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
+  xdg-open "$DEST/report.html" >/dev/null 2>&1 &
 fi
 
 echo "$DEST/report.html"

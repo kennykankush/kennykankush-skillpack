@@ -6,6 +6,7 @@ description: >-
   bigger picture instead of reciting cursor movements, sync narration around
   edited loading waits, generate local Qwen or Cortana audio, add manual zooms
   without mouse tracking, add subtitles, or finish and verify a Cap export.
+compatibility: Requires macOS, Cap Studio, ffmpeg, and ffprobe (plus optional local Qwen voicepack for TTS)
 ---
 
 # Edit a screen recording into a narrated demo

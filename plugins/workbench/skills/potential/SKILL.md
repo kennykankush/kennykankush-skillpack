@@ -78,7 +78,7 @@ name. Cite structure in plain file/flow terms any host could follow.
   visions, fewer when the evidence supports fewer. Wish mode addresses the wish without
   padding it into a portfolio. Each opportunity carries its evidence.
 - **The vision is the client.** Read what the building is *trying to be* (README,
-  CLAUDE.md / AGENTS.md, stated intent) before dreaming. A potential either serves that
+  CLAUDE.md / AGENTS.md / GEMINI.md, stated intent) before dreaming. A potential either serves that
   vision or is honestly flagged as *extending* it — never silently redirecting it.
 - **Honest distance.** Never inflate how close a vision is. The grades exist so the user
   can feel the real distance from here to there.
@@ -104,7 +104,7 @@ they are the dreamer's question bank:
 Before any vision is voiced:
 
 1. **Read the vision docs** — `VISION.md` at the repo root if it exists (the vision
-   skill's artifact), otherwise README / CLAUDE.md / stated intent. What the building is
+   skill's artifact), otherwise README / CLAUDE.md / AGENTS.md / GEMINI.md / stated intent. What the building is
    trying to be is the frame everything hangs inside.
 2. **Use the maps that exist.** If `MAP.md` is at the repo root (devour's persisted
    atlas), read it: it is the structure to dream from. If `AUDIT.md` is there too

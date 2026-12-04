@@ -1,0 +1,27 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "videos",
+  "displayName": "Videos",
+  "version": "0.2.0",
+  "description": "Opinionated video preproduction workflows for product-launch narrative, visual contracts, storyboard frames, frame QA, upload batches, and motion handoff.",
+  "suggestedPrompts": [
+    "Create storyboard frames for this SaaS product launch.",
+    "Review these storyboard frames and decide what to keep or regenerate.",
+    "Write a motion handoff prompt for these accepted storyboard frames."
+  ],
+  "author": {
+    "name": "kennykankush",
+    "url": "https://github.com/kennykankush"
+  },
+  "homepage": "https://github.com/kennykankush/skillpack/tree/main/plugins/videos",
+  "repository": "https://github.com/kennykankush/skillpack",
+  "license": "MIT",
+  "keywords": [
+    "video",
+    "storyboard",
+    "motion",
+    "product-launch",
+    "preproduction",
+    "image-generation"
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "name": "agent-announcer-when-agent-finishes",
+  "version": "0.4.0",
+  "description": "Speaks a contextual one-line handover summary when an agent finishes a turn, via lifecycle hooks and local or remote TTS."
+}

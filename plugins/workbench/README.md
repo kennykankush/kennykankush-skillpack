@@ -1,10 +1,19 @@
 # workbench
 
-Everyday agent workbench. Six areas, fifteen skills, and a Claude-side lifecycle agent. Each skill works on its own; the [workflow recipes](WORKFLOWS.md) connect them around a shared outcome.
+Everyday agent workbench. Eighteen portable skills and a cross-runtime `skill-manager` agent. Each skill works on its own; the [workflow recipes](WORKFLOWS.md) connect them around a shared outcome.
 
-The workflow layer is meant to be portable. Codex, Claude Code, and future hosts can expose different invocation surfaces, while sharing the methods for understanding a system, finding opportunities, choosing a direction, testing an assumption, building, verifying, and preserving what matters.
+The workflow layer is portable across **Antigravity (`agy`)**, **Claude Code**, **Codex**, **Gemini CLI**, and any **`.agents/skills/`** host. Hosts expose different invocation surfaces while sharing the exact same methods for understanding a system, finding opportunities, choosing a direction, testing an assumption, designing UI, verifying, and preserving what matters.
 
 ## Install
+
+### Antigravity (`agy`)
+
+```bash
+agy plugin install https://github.com/kennykankush/skillpack/tree/main/plugins/workbench
+# or from a local checkout: agy plugin install ./plugins/workbench
+```
+
+Invoke skills directly as `/devour`, `/bedrock`, `/gauntlet`, `/frontend`, `/potential`, `/novelty`, `/decide`, `/probe`, `/vision`, `/isomorph`, `/scour`, `/totality`, `/research-report`, `/immortalise`, `/skill-advisor`, `/skill-distiller`, `/memory-scriber`, `/max-prompt`, or run the bundled agent via `agy --agent skill-manager`.
 
 ### Codex
 
@@ -14,7 +23,7 @@ From the `skillpack` repo:
 codex plugin marketplace add .
 ```
 
-Restart Codex, open `/plugins`, install `workbench`, and start a new thread. Codex invokes the workflows as bundled skills: `$workbench:devour`, `$workbench:bedrock`, `$workbench:gauntlet`, `$workbench:potential`, `$workbench:decide`, `$workbench:probe`, `$workbench:vision`, `$workbench:isomorph`, `$workbench:scour`, `$workbench:totality`, `$workbench:research-report`, `$workbench:skill-advisor`, `$workbench:skill-distiller`, `$workbench:memory-scriber`, and `$workbench:max-prompt`.
+Restart Codex, open `/plugins`, install `workbench`, and start a new thread. Codex invokes the workflows as bundled skills: `$workbench:devour`, `$workbench:bedrock`, `$workbench:gauntlet`, `$workbench:frontend`, `$workbench:potential`, `$workbench:decide`, `$workbench:probe`, `$workbench:vision`, `$workbench:isomorph`, `$workbench:scour`, `$workbench:totality`, `$workbench:research-report`, `$workbench:skill-advisor`, `$workbench:skill-distiller`, `$workbench:memory-scriber`, and `$workbench:max-prompt`.
 
 ### Claude Code
 
@@ -58,6 +67,8 @@ Each serious opportunity also names who benefits, ongoing ownership and operatin
 
 **`totality`** — The exhaustive-surface cartographer. Maps the COMPLETE surface of any object (a resume, a domain, a dataset, a market, a decision space) with provable coverage instead of vibes: ANCHOR against official exhaustive taxonomies (diff, don't vibe — "a category with no entry is a bug"), ROTATE enumeration generators, expand every example into its full basket recursively (the Orange Rule: examples are seeds, never boundaries), stock the mandatory NICHE shelf (the overlooked is where the alpha lives), and SHOW the whole tree with statuses, an audit line, and an honest residual bucket. Three gears (quick / standard / ham). Guards its own failure modes: the infinite map (map maximally, act selectively) and fake MECE. The OMNI of the pack's type-object pattern — scour and research-report carry Totality Mode pointers to it; scour is its anchor-fetch engine.
 
+**`novelty`** — Master the real-world gold standard, then break the book. Named after a chess Theoretical Novelty (`!N`): live-studies the category's actual grandmasters (splitting load-bearing invariants from surface conventions), diffs our product/UX/architecture/metrics honestly against them, autopsies the prison (expired constraints, legacy taxes, false dichotomies, normalized pain), runs non-average engine search + distant-grandmaster cross-pollination, and kills gimmicks with adversarial refutation + the Hindsight Test. Conversational by default; hands off to `immortalise` to freeze.
+
 ### Research
 
 **`research-report`** — Deep research that converges to exactly two artifacts: `notes.md` (raw consolidated dump) and `report.html` (polished, Quarto-rendered). No scratch files. No emojis. Two modes off the same engine:
@@ -68,28 +79,35 @@ Each serious opportunity also names who benefits, ongoing ownership and operatin
 
 Umbrella domains (`marketing`, `engineering`, `uiux`, `product`, etc.) are deliberate taxonomy — pick the closest match.
 
+**`immortalise`** — Freezes high-value conversation breakthroughs (live scours, X/arXiv/internet research, falsifications, totality maps, locked architectural plans, measured baselines, verbatim decisions, and cross-agent handovers) into one dense, substantiated, repo-native Markdown note under `<project-root>/immortalise/<YYYY-MM-DD>-<slug>.md`. Zero Quarto ceremony, committed to git, lossless on numbers/sources/jargon/negative knowledge, readable by both humans and cold agents.
+
 ### Memory
 
 **`memory-scriber`** — Captures what a colleague internalizes from a working session — how you think, what you care about, where you left off. Not a summary. Not minutes.
 
-- Codex mirrors Claude-style project memory under `~/.codex/memories/projects/<project-slug>/memory/`
-- Codex global `MEMORY.md` and `raw_memories.md` act as routers to project memories
-- Claude Code writes project memory: `~/.claude/projects/<project-slug>/memory/MEMORY.md` plus a dated session file
+- Antigravity (`agy` CLI / App / IDE) stores project memory under `~/.gemini/config/memories/projects/<project-slug>/memory/`
+- Codex stores project memory under `~/.codex/memories/projects/<project-slug>/memory/` (with global routers `MEMORY.md` and `raw_memories.md`)
+- Claude Code writes project memory to `~/.claude/projects/<project-slug>/memory/MEMORY.md` plus a dated session file
+- Multi-runtime / `.agents` setups can opt into the neutral shared home `~/.agents/memories/projects/<project-slug>/memory/`
 - The active host decides the target; it does not mirror between hosts unless asked
 - The opening brief is sacred (verbatim user voice)
 - The journey at the bottom is non-negotiable (chronological reconstruction)
 - The middle is reflective, in your voice — not report categories
 - Quote the user when their phrasing reveals something
 
+### Design
+
+**`frontend`** — Agentic frontend design framework: checks MCP & skill tooling (`scripts/check.py` across Antigravity, Claude Code, Codex, and Gemini CLI), studies the product first, gathers domain + quality references across live sources and offline brand `DESIGN.md` systems, writes tokens before coding, self-critiques real screenshots, and records taste reactions in `~/.agents/taste/`.
+
 ### Skills (managing the toolkit itself)
 
-Three related tools: one reads the toolkit, one distills successful workflows into reusable skills, and one manages lifecycle in Claude Code.
+Three related tools: one reads the toolkit, one distills successful workflows into reusable skills, and one manages cross-runtime installation lifecycle.
 
 **`skill-advisor`** — Read-only matchmaker. Answers "which of my installed skills fits this task?" from your local index. Does not install. Does not browse. Ranks 2–5 candidates with one-line justifications, suggests where they fit in your workflow, and flags when a category is thin so you know to call `skill-manager`.
 
-**`skill-distiller`** — Turns a successful chat, product workflow, or repeated agent behavior into a reusable `SKILL.md`. It extracts triggers, preflight questions, tool boundaries, output formats, quality gates, and anti-patterns while stripping away one-off project details.
+**`skill-distiller`** — Turns a successful chat, product workflow, or repeated agent behavior into a reusable cross-runtime `SKILL.md`. It extracts triggers, preflight questions, tool boundaries, output formats, quality gates, and anti-patterns while stripping away one-off project details.
 
-**`skill-manager` (Claude agent, not yet a Codex plugin component)** — Lifecycle pipeline. Three install mechanisms (plugins, npx skills, skillfish) plus manual, each with their own namespacing, lock files, and cleanup quirks. Encodes which mechanism to use and the gotchas of each — orphan folders left by `npx skills remove`, marketplace-name lookup, cross-mechanism collision checks. Always proposes before executing. Default scope is user/global. After every install, regenerates `~/.agents/CATEGORIES.md` so `skill-advisor` stays current.
+**`skill-manager` (bundled custom agent for Antigravity & Claude Code)** — Lifecycle pipeline across native plugins (`agy plugin`, `claude plugin`, `codex plugin`), `npx skills` (`~/.agents/skills/`), `skillfish`, and manual installs. Checks collisions across all runtimes, always proposes before executing, defaults to user/global scope, and regenerates `~/.agents/CATEGORIES.md` via `scripts/generate-catalogue.py`.
 
 Discover mode researches new skills from marketplaces and GitHub, then hands the install decision back.
 

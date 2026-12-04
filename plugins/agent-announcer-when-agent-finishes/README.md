@@ -1,18 +1,19 @@
 # agent-announcer-when-agent-finishes
 
-Speaks a one-line contextual handover when Claude Code or Codex finishes a turn or needs input. Prefixed with your Ghostty tab number so you know which agent is talking.
+Speaks a one-line contextual handover when Antigravity (`agy`), Claude Code, or Codex finishes a turn or needs input. Prefixed with your Ghostty tab number so you know which agent is talking.
 
 > *"Tab 3: I pulled the nutrition info on those three pizzas."*
 
 ## What it does
 
 Fires on:
+- **Antigravity (`agy`)** `Stop` (turn complete; skips `USER_CANCELED`; returns `{}` JSON on stdout)
 - **Claude Code** `Stop` (turn complete) and `Notification` (needs input/permission)
 - **Codex CLI** `Stop` (turn complete) and `PermissionRequest` (needs approval)
 
 For each fire:
 1. Detects which Ghostty tab the agent is running in (AppleScript cwd-match + OSC title-marker fallback)
-2. Reads the agent's last response (Claude transcript JSONL or Codex `last_assistant_message` payload)
+2. Reads the agent's last response (Antigravity `transcriptPath` JSONL, Claude transcript JSONL, or Codex `last_assistant_message` payload)
 3. Asks a chat model for a one-sentence handover summary (defaults to OpenAI `gpt-4.1-nano`; can route to **local Ollama** or any OpenAI-compatible endpoint)
 4. Speaks `Tab N: <summary>` via local Qwen, ElevenLabs, OpenAI TTS, or macOS `say`
 
@@ -34,6 +35,18 @@ cp <skillpack>/plugins/agent-announcer-when-agent-finishes/env.example ~/.config
 chmod 600 ~/.config/tab-tts/env
 # edit the file and paste your ELEVENLABS_API_KEY and/or OPENAI_TTS_KEY
 ```
+
+### Antigravity (`agy`)
+
+The plugin ships a native root `hooks.json` (`Stop` → `bash ./scripts/announce.sh agy-stop`) and `.antigravity-plugin/plugin.json`:
+
+```bash
+agy plugin install https://github.com/kennykankush/skillpack/tree/main/plugins/agent-announcer-when-agent-finishes
+# or from a local checkout: agy plugin install ./plugins/agent-announcer-when-agent-finishes
+# or load all skillpack plugins live via ~/.gemini/config/plugins.json
+```
+
+Inspect active hooks in `agy` with `/hooks`. Note: Antigravity exposes `Stop` (not `Notification` / `PermissionRequest`), runs hooks with `cwd = <plugin-root>`, and passes the real workspace in stdin `.cwd` plus the transcript in `.transcriptPath`.
 
 ### Claude Code
 ```

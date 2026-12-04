@@ -16,11 +16,11 @@ Establish intent → understand reality → choose a direction → build → ver
 |---|---|---|
 | Intent | Existing conversation or project vision; `vision` to maintain it when requested | The outcome and important constraints are clear |
 | Understanding | `devour`, `scour`, `research-report`, `totality` | Evidence is sufficient for this decision or change; remaining unknowns are named |
-| Direction | `potential` for opportunities, `isomorph` for structural alternatives, `decide` for choosing | A recommendation or authorized choice has reasons and accepted tradeoffs |
+| Direction | `potential` for inside-out opportunities, `novelty` for outside-in gold standard + leapfrog, `isomorph` for cross-domain structural alternatives, `decide` for choosing | A recommendation or authorized choice has reasons and accepted tradeoffs |
 | Experiment | `probe`, between understanding and commitment as needed | A consequential assumption is tested or explicitly remains unresolved |
 | Execution | Normal implementation; `max-prompt` for a separate recipient | The requested behavior exists within the agreed scope |
 | Verification | Relevant tests; `bedrock` for structural audits, `gauntlet` for journey sweeps | Claims match recorded evidence and coverage |
-| Continuity | Maintain affected project artifacts; `memory-scriber` or `skill-distiller` when requested | The next session can recover decisions, evidence, and remaining work |
+| Continuity | Maintain affected project artifacts; `immortalise` to freeze research, falsifications, and locked plans into `<project-root>/immortalise/`; `memory-scriber` or `skill-distiller` when requested | The next session or another agent can recover decisions, substantiated evidence, and remaining work |
 
 Only load a skill when its method is needed. Small concrete tasks can pass through the
 whole shape with ordinary investigation, implementation, and verification.
@@ -96,8 +96,7 @@ exploration → isomorph / scour as needed → decide → vision → first imple
 
 - **Enter:** an idea lacks a settled shape. Start from the user's spark and desired
   experience. There may be no repo to devour and no existing structure for `potential`.
-- **Investigate:** use an analogy when structure needs explanation, web evidence when
-  external facts matter, and `totality` only when the complete surface is requested.
+- **Investigate:** use an analogy (`isomorph`) when structure needs explanation, `novelty` when you want the real-world gold standard and the move beyond it, `scour` when external facts matter, and `totality` only when the complete surface is requested.
   Analogy-derived requirements remain candidates until justified for the actual system.
 - **Choose:** compare feasible shapes and identify the first serious workflow. An experiment
   can answer a crucial feasibility question before a large build is proposed.
@@ -132,7 +131,8 @@ targeted orientation / devour refresh → bedrock → authorized fixes → verif
 | Defects and reproductions | Existing finding ledger, commonly `AUDIT.md`; `bedrock` maintains it and `gauntlet` contributes compatible findings |
 | Decision or experiment | Conversation by default; an existing project record when persistence is requested |
 | Journey observations | Gauntlet's run diary, with observations separated from inferred experience |
-| Session learning | Active host's permitted memory mechanism, only when requested or pre-authorized |
+| Research, falsifications & locked plans | `<project-root>/immortalise/<YYYY-MM-DD>-<slug>.md`; `immortalise` freezes substantiated scours, drawing boards, verbatim decisions, and cross-agent batons as committed Markdown |
+| Session learning | Active host's permitted memory mechanism (`memory-scriber`), only when requested or pre-authorized — points at `immortalise/` docs rather than duplicating them |
 
 Shared documents carry useful state rather than duplicated transcripts. Refresh only
 what was checked; unchanged paragraphs do not acquire new verification dates automatically.

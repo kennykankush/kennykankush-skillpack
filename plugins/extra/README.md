@@ -8,7 +8,7 @@ Workbench stays focused on meta-work: research, memory, prompt translation, and 
 
 ### `trail-scriber`
 
-Reconstructs a day-by-day work trail from Codex and Claude conversation evidence.
+Reconstructs a day-by-day work trail from Antigravity (`agy`), Codex, Claude, and other local agent conversation evidence.
 
 Use it when you want to answer:
 
@@ -100,6 +100,7 @@ Full workflow: [`cap-video-editor/SKILL.md`](skills/cap-video-editor/SKILL.md).
 Normal mode handles an explicit date or range:
 
 ```text
+/trail-scriber May 14 day by day
 $extra:trail-scriber May 14 day by day
 /extra:trail May 14 day by day
 ```
@@ -107,6 +108,7 @@ $extra:trail-scriber May 14 day by day
 Catch-up mode scans from the last successful trail point through today:
 
 ```text
+/trail-scriber catch-up
 $extra:trail-scriber catch-up
 /extra:trail catch-up
 ```
@@ -114,6 +116,7 @@ $extra:trail-scriber catch-up
 `procrastinate` is a friendly alias for catch-up mode:
 
 ```text
+/trail-scriber procrastinate
 $extra:trail-scriber procrastinate
 /extra:procrastinate
 ```

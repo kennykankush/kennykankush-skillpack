@@ -1,6 +1,6 @@
 ---
 name: trail-scriber
-description: Reconstruct day-by-day work trails from Codex and Claude conversation evidence into a durable agenda/domain graph. Use when the user asks to log what they did across dates, scan conversation history, update an Obsidian-style trail, or infer agendas from user messages.
+description: Reconstruct day-by-day work trails from Antigravity (agy), Codex, Claude Code, and other local agent conversation evidence into a durable agenda/domain graph. Use when the user asks to log what they did across dates, scan conversation history, catch-up / procrastinate from the last trail scan, update an Obsidian-style trail, or infer agendas from user messages.
 ---
 
 # Trail Scriber - Day-by-Day Conversation Trail Reconstruction
@@ -44,7 +44,7 @@ Before deep extraction, identify:
 
 - date range, using the user's local timezone when available
 - output root / target vault for notes
-- evidence sources: Codex session files, Claude project transcripts, Claude history breadcrumbs, todo breadcrumbs, or any exported conversation files
+- evidence sources: Antigravity (`agy` CLI / App / IDE) transcripts & breadcrumbs, Codex session files, Claude project transcripts, Claude history breadcrumbs, todo breadcrumbs, or any exported conversation files
 - existing note topology: `days/`, `agendas/`, `domains/`, `conversations/`, `months/`, `event-ledger.md`, `README.md`
 - whether the user wants commit checkpoints
 
@@ -60,6 +60,7 @@ Use normal mode when the user gives an explicit date or date range.
 
 Examples:
 
+- Antigravity: `/trail-scriber May 14 day by day`
 - Codex: `$extra:trail-scriber May 14 day by day`
 - Claude Code: `/extra:trail May 14 day by day`
 - Natural language: `Use trail-scriber to do May 14 day by day.`
@@ -80,6 +81,7 @@ Use catch-up mode only when the user explicitly says:
 
 Examples:
 
+- Antigravity: `/trail-scriber catch-up` or `/trail-scriber procrastinate`
 - Codex: `$extra:trail-scriber catch-up`
 - Codex: `$extra:trail-scriber procrastinate`
 - Claude Code: `/extra:trail catch-up`
@@ -120,7 +122,7 @@ Resolve the output root in this order:
 3. `~/.config/trail-scriber/config.toml` with:
 
 ```toml
-output_root = "$HOME/dev/hadi/trail"
+output_root = "$HOME/path/to/your/trail"
 ```
 
 4. The current repo or working directory, but only if it already looks like a trail vault with directories such as `days/`, `agendas/`, `domains/`, `conversations/`, or `months/`.
@@ -219,6 +221,16 @@ This is a coverage marker, not proof that no work happened.
 
 ## Source-specific guidance
 
+### Antigravity (`agy` CLI / App / IDE)
+
+Antigravity stores conversations separately per product surface even though customizations share `~/.gemini/config/`. Probe all three roots that exist:
+
+- CLI: `~/.gemini/antigravity-cli/brain/<conversation-id>/.system_generated/logs/transcript.jsonl`
+- Desktop App (2.0): `~/.gemini/antigravity/brain/<conversation-id>/.system_generated/logs/transcript.jsonl`
+- Standalone IDE: `~/.gemini/antigravity-ide/brain/<conversation-id>/.system_generated/logs/transcript.jsonl`
+
+Read `USER_INPUT` records (stripping `<USER_REQUEST>` / `<ADDITIONAL_METADATA>` tags) for user messages and `PLANNER_RESPONSE` records only when assistant context or tool provenance is needed. When `truncated_fields` appears on a line you need in full, read the matching line from sibling `transcript_full.jsonl`. Surface-level `history.jsonl` and `conversation_summaries.db` can help locate candidate dates and conversation IDs.
+
 ### Codex
 
 Codex sessions usually keep richer local transcripts. Use session paths and ids as source anchors. Prefer local date from the user's timezone, not just UTC path segments, when exact day boundaries matter.
@@ -229,7 +241,7 @@ Claude may prune heavy project transcripts. If only `history.jsonl`, todo files,
 
 ### Mixed-host days
 
-When Codex and Claude both touched the same agenda, preserve host provenance. The question is not "which agent owns the agenda"; it is "what did the user orchestrate, and through which tools?"
+When Antigravity, Codex, Claude, or other agents touched the same agenda, preserve host provenance. The question is not "which agent owns the agenda"; it is "what did the user orchestrate, and through which tools?"
 
 ## Secret hygiene
 

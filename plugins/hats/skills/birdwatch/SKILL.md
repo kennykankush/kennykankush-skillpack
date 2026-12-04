@@ -65,9 +65,10 @@ This workflow must work in Codex, Claude Code, or any future agent host. The cor
 
 Host adapters stay thin:
 
+- Antigravity (`agy`): `/birdwatch` or natural language.
 - Codex: `$hats:birdwatch` or natural language.
 - Claude Code: `/hats:birdwatch` or natural language.
-- Shell or runner: pass scope, log path and allowed actions into the same posture.
+- Any `.agents` host, shell, or runner: pass scope, log path and allowed actions into the same posture.
 
 ## Operating posture
 

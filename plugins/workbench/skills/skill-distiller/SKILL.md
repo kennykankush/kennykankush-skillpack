@@ -1,6 +1,6 @@
 ---
 name: skill-distiller
-description: Distill a successful chat, project workflow, repeated agent behavior, or a way of thinking into a reusable Codex or Claude skill. Use when the user wants to "skillify" a process, capture a reasoning/voice mode that just worked, create a new skill from what just worked, generalize a workflow without overfitting one project, or update a skillpack/plugin with reusable instructions.
+description: Distill a successful chat, project workflow, repeated agent behavior, or a way of thinking into a reusable cross-runtime skill (Agent Skills standard for Antigravity, Claude Code, Codex, Gemini CLI, Cursor, OpenCode, and .agents). Use when the user wants to "skillify" a process, capture a reasoning/voice mode that just worked, create a new skill from what just worked, generalize a workflow without overfitting one project, or update a skillpack/plugin with reusable instructions.
 ---
 
 # Skill Distiller - Workflow To Reusable Skill
@@ -29,7 +29,7 @@ Do not use this skill for ordinary task execution unless the user wants the work
 Before writing files, establish:
 
 - skill archetype: a **procedure/workflow** skill (does a task) or a **thinking-mode/voice** skill (installs a way of reasoning). This changes the shape — see Skill Shape.
-- target host: Codex, Claude Code, both, or host-agnostic
+- target host: host-agnostic (`.agents` / Agent Skills standard — default), or specific to Antigravity (`agy`), Claude Code, Codex, Gemini CLI, etc.
 - host coupling: does the skill touch host-specific paths or tools? If not, keep it host-agnostic and add **no** host-selection logic — a pure-reasoning skill is agnostic by default.
 - target package: existing plugin, flat skill folder, project-scoped skill, or new plugin
 - skill name and namespace
@@ -178,19 +178,19 @@ Choose the narrowest natural home:
 
 - Workbench: meta-agent workflows, research, memory, prompt translation, skill lifecycle, toolkit operations, reasoning/thinking modes.
 - Videos: storyboard, product-launch, AI-video handoff, batching, motion preproduction.
-- Agents: reusable operating modes like review, watcher, observer, closeout.
+- Hats: reusable operating modes like overseer, birdwatch, autoreview, closeout.
 - Extra: small personal workflows that do not belong in a larger vertical.
-- Project-scoped skills: workflows that depend on one repo's domain or structure.
+- Project-scoped skills: workflows that depend on one repo's domain or structure (`.agents/skills/`).
 
 If the user says a plugin destination, use it.
 
 ## Implementation Workflow
 
 1. Inspect existing plugin or skill folder conventions.
-2. Draft the skill around triggers, boundaries, workflow, outputs, and failure modes.
+2. Draft the skill around triggers, boundaries, workflow, outputs, and failure modes. Keep `SKILL.md` frontmatter compliant with the Agent Skills standard (`name` matching folder, `description` <= 1,024 chars, optional `compatibility`) and keep the Markdown body under `24,000` bytes (Antigravity's preloaded body cap — split large tables/examples into `references/`).
 3. Create the folder and `SKILL.md` with the host's file-editing tool.
-4. Update local README/catalog files when the repo uses them.
-5. Validate with `git diff --check` and any host validation commands that are available.
+4. Update local README/catalog/manifest files when the repo uses them.
+5. Validate with `git diff --check`, repo validators (e.g. `scripts/check-versions.py`), and `agy plugin validate` when available.
 6. Leave unrelated dirty files alone.
 7. Report created paths and what remains for plugin refresh/install.
 

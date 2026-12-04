@@ -21,7 +21,7 @@ Use this skill for requests like:
 - "does this honor the screenshots?"
 - "is this good for Higgsfield / Omni?"
 
-Do not use this skill to generate new frames unless the user explicitly asks for regeneration and `videos:storyboard` + `imagegen` are also used.
+Do not use this skill to generate new frames unless the user explicitly asks for regeneration and `videos:storyboard` plus the host's image-generation backend (Antigravity `image-generator` or Codex `$imagegen`) are also used.
 
 ## Inputs
 

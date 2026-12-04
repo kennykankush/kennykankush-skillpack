@@ -71,19 +71,24 @@ subject. If a whole category (video/design/marketing/data) has no findings, that
 re-census, not a conclusion. Corroborating signal: ask the subject "what am I missing?" once the
 draft exists - the categories they name back are usually the ones the filter ate.
 
-**Known home layers (personal installation - PROBE for existence, never assume):**
+**Known home layers (PROBE for existence, never assume):**
 
-- memory-scriber diaries: `~/.claude/projects/<slug>/memory/` and
-  `~/.codex/memories/projects/<slug>/memory/` (read `MEMORY.md` index first)
-- trail vault: `~/dev/hadi/trail/` (`days/`, `agendas/`, `domains/`, `event-ledger.md`)
+- memory-scriber diaries:
+  - Antigravity: `~/.gemini/config/memories/projects/<slug>/memory/`
+  - Claude Code: `~/.claude/projects/<slug>/memory/`
+  - Codex: `~/.codex/memories/projects/<slug>/memory/`
+  - Shared `.agents`: `~/.agents/memories/projects/<slug>/memory/`
+  (read each `MEMORY.md` index first)
+- raw session transcripts when needed: Antigravity (`~/.gemini/{antigravity-cli,antigravity,antigravity-ide}/brain/*/.system_generated/logs/transcript.jsonl`), Codex (`~/.codex/sessions/`), Claude (`~/.claude/projects/`)
+- trail vault: resolve via `TRAIL_SCRIBER_OUTPUT_ROOT` or `~/.config/trail-scriber/config.toml` (`days/`, `agendas/`, `domains/`, `event-ledger.md`)
 - GitHub via `gh` (see granularity audit below)
-- repo atlases: `MAP.md` at repo roots, `docs/reports/`
+- repo atlases & immortalised notes: `MAP.md` at repo roots, `immortalise/`, `docs/immortalisation/`, `docs/reports/`
 
 These are hints, not the contract: on another machine or subject, harvest whatever the
 census actually finds. **Two independent layers minimum** - one source cannot cross-verify
 itself.
 
-**Then fan out: one harvest tracer per source, in parallel.** Each tracer:
+**Then fan out: one harvest tracer per source, in parallel** (using whatever concurrency the active host exposes — subagents, `run_workflow` in Antigravity, or sequential passes when single-threaded). Each tracer:
 - filters to the subject + window only
 - extracts DATED events - every finding carries a date and a source ref (chronology is
   the spine everything else hangs on)
@@ -238,45 +243,7 @@ conclusion you already drafted. Ledger, then critic pass, then essay.
 
 ### Artifact 2 - REVIEW.md, the essay
 
-*Plain English throughout.* Prose, not tables. This is where the contemporaneous
-observation, gathered from every form of conversation and record, finally lands as a
-portrait of a person rather than a list of outputs. An assessment a thoughtful mentor would
-write after watching the whole era. Sections that earn their place (adapt, do not
-mechanically fill):
-
-- **The short answer** - the subject's real question, answered in the first paragraph.
-- **What happened, as a story** - the arc, synthesized; quote the subject where their own
-  words beat yours.
-- **Above and beyond** - the discretionary record, grouped by KIND, closing with the named
-  pattern and an honest "and what this is not".
-- **Turning points** - the handful of moments that set the trajectory. Keep these distinct
-  from the discretionary record; they are different questions and conflating them
-  understates the person.
-- **How they work** - the method, and separately **the view from the other side of the
-  table**: what contemporaneous sources observed at the time. Label it as testimony, because
-  that is what makes it different from everything else in the document.
-- **What they are good at** - strengths, each anchored to an instance.
-- **Hard skills, honestly leveled** - in bands (strong / solid with context / real but
-  bounded). Bands beat a flat list because they teach the reader how to weight the claim.
-- **Soft skills as the evidence shows them** - including any double-edged findings.
-- **The leveling** - where this sits against an industry ladder, per domain, with what is
-  missing for the next rung. Nobody can self-assess this; it is often the most useful table.
-- **The delta** - who they were at the start versus the end, staged. A review that does not
-  measure change has not reviewed anything.
-- **What the record also shows** - the honest criticism. Habits, not character. Each one
-  with the evidence and a concrete fix. If this section is thin, the review is a fan letter.
-- **The hard questions** - the objections this record invites, each with a prepared honest
-  answer. For AI-assisted work the unavoidable one is "didn't the AI just do this?", and the
-  answer is always the specific judgments no model made.
-- **The counterfactual** - what does not exist if this person was never there. Sharpest
-  impact lens available.
-- **The 360** - how different observers would each describe them.
-- **Positioning** - where to aim this, what NOT to claim, which few artifacts to lead with.
-- **What to carry forward** - keep / start / stop, in the subject's own terms.
-
-Voice rules for the essay: second person if it is for the subject, third if it is for a
-file. No scores or grades. Never praise without an instance attached. Put at least one
-finding in that the subject probably cannot see about themselves, and put it last.
+*Plain English throughout.* Prose, not tables. This is where contemporaneous observation lands as a portrait of a person rather than a list of outputs — an assessment a thoughtful mentor would write after watching the whole era. Read [the essay section palette and worked instances](references/essay-and-instances.md) before drafting. Core voice rules: second person for the subject (third for a file), no scores or grades, never praise without an instance attached, require testimony-labelled contemporaneous observation + honest criticism with concrete fixes, and put at least one finding the subject probably cannot see about themselves last.
 
 ## Quality Gate (falsifiable - the critic IS the gate)
 
@@ -297,21 +264,9 @@ A testament is finished ONLY when all four hold; otherwise it is a draft - redo:
    essay that is absent from the ledger. Spot-check three numbers from the essay against
    the ledger and three claims from the ledger against `receipts/`; any miss is a redo.
 
-## Worked instances (calibration, not the menu)
+## Worked instances
 
-These tune the moves; they are NOT the allowed inputs. Re-run the census from scratch
-every time; never default to an instance's domain.
-
-- *One instance*: a product-engineer intern's 5 months at a startup - sources were `gh`
-  exports (762 PRs across shared accounts), AI-session diaries, a day-trail vault, and
-  repo atlases; the sweep corrected the remembered timeline (a whole tooling project was
-  a month older than memory held), attributed a 505-PR shared account via surface
-  heuristics into honest tiers, and ended in a resume-ready book placed into a job-hunt
-  system.
-- *One instance*: a freelancer reconstructing a year across six client repos, invoices,
-  Slack exports, and a deliverables folder - no diaries, no trail vault; the census found
-  invoices to be the strongest dating spine, chapters fell along client engagements, and
-  Layer 4 became per-client case-study paragraphs instead of resume bullets.
+See [references/essay-and-instances.md](references/essay-and-instances.md) for two maximally-different calibration instances (startup internship vs multi-client freelancer). Re-run the census from scratch every time; never default to an instance's domain.
 
 ## Guardrails
 

@@ -5,14 +5,14 @@
     "url": "https://github.com/kennykankush"
   },
   "metadata": {
-    "description": "A portable skillpack of agent workflows with host-specific adapters for Claude Code, Codex, and future runtimes.",
-    "version": "0.6.6"
+    "description": "A portable skillpack of agent workflows with native adapters for Claude Code, Codex, Antigravity (agy), Gemini CLI, and .agents runtimes.",
+    "version": "0.7.2"
   },
   "plugins": [
     {
       "name": "workbench",
-      "description": "Portable workbench for codebase study, opportunities, decisions, bounded experiments, research, audits, and context preservation, connected through modular workflow recipes.",
-      "version": "0.13.10",
+      "description": "Portable workbench for codebase study, opportunities, novelty beyond gold standards, decisions, bounded experiments, frontend design, research, immortalisation, audits, and context preservation, connected through modular workflow recipes.",
+      "version": "0.16.0",
       "author": {
         "name": "kennykankush",
         "url": "https://github.com/kennykankush"
@@ -21,8 +21,8 @@
     },
     {
       "name": "agent-announcer-when-agent-finishes",
-      "description": "Speaks a contextual one-line handover summary (with Ghostty tab number) when Claude or Codex finishes a turn or needs input.",
-      "version": "0.3.4",
+      "description": "Speaks a contextual one-line handover summary (with Ghostty tab number) when Claude, Codex, or Antigravity finishes a turn or needs input.",
+      "version": "0.4.0",
       "author": {
         "name": "kennykankush",
         "url": "https://github.com/kennykankush"
@@ -32,7 +32,7 @@
     {
       "name": "extra",
       "description": "Small personal workflows that are useful enough to package but do not belong in Workbench.",
-      "version": "0.4.1",
+      "version": "0.5.0",
       "author": {
         "name": "kennykankush",
         "url": "https://github.com/kennykankush"
@@ -42,7 +42,7 @@
     {
       "name": "hats",
       "description": "Operating roles for the assistant you're already using: an overseer for agent work, a live QA companion, and a review closeout.",
-      "version": "0.4.1",
+      "version": "0.4.2",
       "author": {
         "name": "kennykankush",
         "url": "https://github.com/kennykankush"
@@ -52,7 +52,7 @@
     {
       "name": "videos",
       "description": "Opinionated video preproduction workflows for storyboard frames, product-launch motion direction, and AI-video-ready shot batches.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "author": {
         "name": "kennykankush",
         "url": "https://github.com/kennykankush"

@@ -1,9 +1,26 @@
 {
   "name": "workbench",
-  "version": "0.13.10",
-  "description": "Personal dev workbench - codebase study and refresh, opportunity discovery, reasoned decisions, bounded experiments, vision, research, structural audits, journey sweeps, memory, and skill tooling. Independent skills connect through modular workflow recipes.",
+  "version": "0.16.0",
+  "description": "Personal dev workbench - codebase study and refresh, opportunity discovery, novelty beyond gold standards, reasoned decisions, bounded experiments, vision, frontend design, research, immortalisation, structural audits, journey sweeps, memory, and skill tooling. Independent skills connect through modular workflow recipes.",
   "author": {
     "name": "kennykankush",
     "url": "https://github.com/kennykankush"
-  }
+  },
+  "homepage": "https://github.com/kennykankush/skillpack/tree/main/plugins/workbench",
+  "repository": "https://github.com/kennykankush/skillpack",
+  "license": "MIT",
+  "keywords": [
+    "workbench",
+    "devour",
+    "bedrock",
+    "gauntlet",
+    "frontend",
+    "research",
+    "memory",
+    "skills",
+    "totality",
+    "scour",
+    "immortalise",
+    "novelty"
+  ]
 }

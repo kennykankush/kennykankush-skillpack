@@ -1,0 +1,29 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "hats",
+  "displayName": "Hats",
+  "version": "0.4.2",
+  "description": "Operating roles for your active agent: an overseer control tower for agent work, a live QA companion, and structured code-review closeout.",
+  "suggestedPrompts": [
+    "Oversee the other agents on this project and keep me briefed.",
+    "Use birdwatch while I test this app.",
+    "Run autoreview on this branch before final."
+  ],
+  "author": {
+    "name": "kennykankush",
+    "url": "https://github.com/kennykankush"
+  },
+  "homepage": "https://github.com/kennykankush/skillpack/tree/main/plugins/hats",
+  "repository": "https://github.com/kennykankush/skillpack",
+  "license": "MIT",
+  "keywords": [
+    "hats",
+    "roles",
+    "overseer",
+    "birdwatch",
+    "autoreview",
+    "qa",
+    "review",
+    "observability"
+  ]
+}

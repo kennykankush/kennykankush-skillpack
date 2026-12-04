@@ -2,11 +2,36 @@
 
 Portable agent workflows I actually use.
 
-This repo is my working layer for Codex, Claude Code, and any future agent host that can load the same underlying methods. The point is not to collect prompts. The point is to package durable ways of working: study the system before changing it, verify claims against live evidence, preserve the user's intent, converge messy work into clean artifacts, and keep each workflow in a namespace that can be installed or removed cleanly.
+This repo is my working layer for **Antigravity (`agy`)**, **Claude Code**, **Codex**, **Gemini CLI**, and any **`.agents/skills/`** host (Cursor, OpenCode, GitHub Copilot, Windsurf, Cline, Roo Code, Zed, etc.) that can load the same underlying methods. The point is not to collect prompts. The point is to package durable ways of working: study the system before changing it, verify claims against live evidence, preserve the user's intent, converge messy work into clean artifacts, and keep each workflow in a namespace that can be installed or removed cleanly.
 
 Plugins are the organizing unit. A plugin should feel like a coherent vertical, not a folder of unrelated tricks.
 
 ## Quickstart
+
+### Antigravity (`agy` CLI / App 2.0 / IDE)
+
+Install any plugin directly from GitHub or a local clone:
+
+```bash
+# From GitHub
+agy plugin install https://github.com/kennykankush/skillpack/tree/main/plugins/workbench
+agy plugin install https://github.com/kennykankush/skillpack/tree/main/plugins/hats
+agy plugin install https://github.com/kennykankush/skillpack/tree/main/plugins/videos
+agy plugin install https://github.com/kennykankush/skillpack/tree/main/plugins/extra
+agy plugin install https://github.com/kennykankush/skillpack/tree/main/plugins/agent-announcer-when-agent-finishes
+```
+
+Or, for a **live local checkout** with zero copy drift, point `~/.gemini/config/plugins.json` at the repo's `plugins/` folder (Antigravity also discovers `.agents/plugins.json` automatically when this repo is open):
+
+```json
+{
+  "entries": [
+    { "path": "~/dev/skillpack/plugins" }
+  ]
+}
+```
+
+Invoke any bundled skill directly as `/<skill-name>` (e.g. `/devour`, `/bedrock`, `/frontend`, `/overseer`, `/trail-scriber`, `/storyboard`) or select `skill-manager` via `/agents` / `agy --agent skill-manager`.
 
 ### Codex
 
@@ -50,12 +75,22 @@ Install the bundles you want:
 
 ```text
 /plugin install workbench@kennykankush-skillpack
-/plugin install agents@kennykankush-skillpack
+/plugin install hats@kennykankush-skillpack
 /plugin install videos@kennykankush-skillpack
 /plugin install extra@kennykankush-skillpack
 /plugin install agent-announcer-when-agent-finishes@kennykankush-skillpack
 /reload-plugins
 ```
+
+### Universal `.agents/skills` (`npx skills`) & Gemini CLI
+
+Any runtime supporting the [Agent Skills open standard](https://agentskills.io) (Cursor, OpenCode, GitHub Copilot, Windsurf, Cline, Roo Code, Gemini CLI, Zed, etc.) can install skills directly via `npx skills`:
+
+```bash
+npx -y skills add -g kennykankush/skillpack --all
+```
+
+Each plugin also ships a `gemini-extension.json` manifest for standalone Gemini CLI extension loading.
 
 ## Why this exists
 
@@ -123,6 +158,7 @@ Everyday meta-work for coding agents.
 - [`workbench:probe`](plugins/workbench/skills/probe/SKILL.md) - Resolves a consequential assumption through a bounded experiment with declared outcomes, evidence, limits, and cleanup; returns the result to the decision.
 - [`workbench:vision`](plugins/workbench/skills/vision/SKILL.md) - Keeps a project's `VISION.md` written and alive: birth (handoff from exploration), backfill (repos with no vision doc), refresh (drifted intent). The vision comes from the visionary - evidence drafts, the user's voice decides.
 - [`workbench:research-report`](plugins/workbench/skills/research-report/SKILL.md) - Deep research with scan mode for inline answers and official mode for `notes.md` plus rendered `report.html`.
+- [`workbench:immortalise`](plugins/workbench/skills/immortalise/SKILL.md) - Freezes scours, X/arXiv/web research, falsifications, locked plans, measured baselines, and verbatim decisions into dense, substantiated, cold-agent-readable Markdown under `<project-root>/immortalise/` (zero Quarto ceremony).
 - [`workbench:memory-scriber`](plugins/workbench/skills/memory-scriber/SKILL.md) - Captures the residue of a meaningful session into the active host's memory directory.
 - [`workbench:max-prompt`](plugins/workbench/skills/max-prompt/SKILL.md) - Converts vague intent in any domain into a grounded, situationally correct, execution-ready prompt without inventing certainty.
 - [`workbench:skill-advisor`](plugins/workbench/skills/skill-advisor/SKILL.md) - Recommends from already-installed skills without installing anything.
@@ -131,6 +167,7 @@ Everyday meta-work for coding agents.
 - [`workbench:frontend`](plugins/workbench/skills/frontend/SKILL.md) - Agentic frontend design framework: read taste, see real references (Refero, Mobbin, Lazyweb, Awwwards, Made Good, live-site tokens), write the system, build with impeccable and the motion skills, critique its own screenshots, then record feedback into a taste memory at `~/.agents/taste/` that sharpens with every project.
 - [`workbench:scour`](plugins/workbench/skills/scour/SKILL.md) - Reality-check hotline: mid-conversation, go to the internet and ground a confident narrative against how the world actually does it (verify) or find the pattern when stuck (discover). Currency-aware, conversational, never answers from memory.
 - [`workbench:totality`](plugins/workbench/skills/totality/SKILL.md) - Exhaustive-surface cartographer: map the COMPLETE surface of any object with provable coverage - anchor against official taxonomies, rotate generators, expand every example recursively (the Orange Rule), stock the niche shelf, show the whole tree with an audit and residual. The pack's OMNI; scour and research-report carry pointers to it.
+- [`workbench:novelty`](plugins/workbench/skills/novelty/SKILL.md) - Master the real-world gold standard (Opening Book), autopsy where even category leaders are trapped, and engineer non-obvious moves beyond them (`!N`) verified by adversarial refutation and the Hindsight Test.
 - `skill-manager` - Claude Code agent for discovering, installing, updating, and cleaning up skills across multiple mechanisms.
 
 Full plugin docs: [`plugins/workbench/README.md`](plugins/workbench/README.md). Modular chains and handoffs: [`plugins/workbench/WORKFLOWS.md`](plugins/workbench/WORKFLOWS.md).
@@ -180,25 +217,34 @@ Full plugin docs: [`plugins/agent-announcer-when-agent-finishes/README.md`](plug
 
 ```text
 plugins/
-  workbench/                         meta-work: devour, research, memory, prompting, skill tooling
-  agents/                            reusable operating modes: birdwatch, autoreview
+  workbench/                         meta-work: devour, bedrock, gauntlet, frontend, research, memory, prompting, skill tooling
+  hats/                              reusable operating modes: overseer, birdwatch, autoreview
   videos/                            launch-film and AI-video preproduction
   extra/                             personal workflows outside Workbench
   agent-announcer-when-agent-finishes/ hook-based spoken completion handoffs
 ```
 
-Each plugin carries its own host metadata:
+Each plugin carries thin native manifests per runtime alongside shared `SKILL.md` sources:
 
 ```text
-.codex-plugin/plugin.json
-.claude-plugin/plugin.json
+.antigravity-plugin/plugin.json      Antigravity (agy CLI, App 2.0, IDE)
+.claude-plugin/plugin.json           Claude Code
+.codex-plugin/plugin.json            Codex
+gemini-extension.json                Gemini CLI
 ```
 
-The root marketplace files expose the bundle:
+Root discovery & marketplace files expose the bundle:
 
 ```text
-.agents/plugins/marketplace.json
-.claude-plugin/marketplace.json
+.agents/plugins.json                 Antigravity workspace plugin auto-discovery
+.agents/plugins/marketplace.json     Codex plugin marketplace
+.claude-plugin/marketplace.json      Claude Code plugin marketplace
+```
+
+Validate all manifests, skill spec limits (`<= 24 KB` body, `<= 1,024` char description, `name == dir`), and `agy plugin validate` via:
+
+```bash
+python3 scripts/check-versions.py
 ```
 
 ## Why plugins, not flat skills
@@ -207,10 +253,10 @@ Flat skills are useful for quick experiments. This repo is for workflows I depen
 
 Plugins give the pack a few properties that matter in daily use:
 
-1. **Namespacing.** `workbench`, `agents`, `videos`, and `extra` stay distinct instead of competing in one global list.
-2. **Bundling.** Related skills, commands, scripts, templates, hooks, and metadata travel together.
-3. **Clean lifecycle.** Install, upgrade, pin, or remove a vertical as a unit.
-4. **Host adapters.** Codex and Claude Code can expose different commands while sharing the same method.
+1. **Namespacing.** `workbench`, `hats`, `videos`, and `extra` stay distinct instead of competing in one global list.
+2. **Bundling.** Related skills, commands, agents, scripts, templates, hooks, and metadata travel together.
+3. **Clean lifecycle.** Install, upgrade, toggle, or remove a vertical as a unit across Antigravity, Claude Code, and Codex.
+4. **Host adapters.** Antigravity, Codex, Claude Code, Gemini CLI, and `.agents` tools share one core method with thin native manifests.
 5. **A discoverable home.** A plugin reads as a maintained workflow package, not a scattered set of files.
 
 The cost is a bit of manifest scaffolding. The payoff is a toolkit with boundaries.

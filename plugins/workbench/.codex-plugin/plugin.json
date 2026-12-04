@@ -1,6 +1,6 @@
 {
   "name": "workbench",
-  "version": "0.13.10",
+  "version": "0.16.0",
   "description": "Portable agent workbench: codebase study and refresh, opportunity discovery, reasoned decisions, bounded experiments, vision, research, structural audits, journey sweeps, memory, and skill tooling. Independent skills connect through modular workflow recipes.",
   "author": {
     "name": "kennykankush",
@@ -42,8 +42,10 @@
       "Run the smallest experiment that could settle this assumption.",
       "Backfill this project's VISION.md.",
       "Scour the web - are we on the right page about this?",
+      "Run novelty - master the gold standard here and find the engine move beyond it.",
       "Map the totality of this - the complete surface, provably covered.",
       "Run a quick research scan on this topic.",
+      "Immortalise this research and locked decisions under immortalise/.",
       "Recommend the best installed skill for this task.",
       "Distill this workflow into a reusable skill.",
       "Turn this partial idea into a grounded prompt for the right agent or tool."

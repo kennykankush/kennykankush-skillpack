@@ -1,0 +1,11 @@
+{
+  "agent-announcer": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "bash ./scripts/announce.sh agy-stop",
+        "timeout": 15
+      }
+    ]
+  }
+}

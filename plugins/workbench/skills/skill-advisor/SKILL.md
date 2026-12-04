@@ -27,10 +27,11 @@ Identify the domain and specifics. Examples:
 Always start by reading `~/.agents/CATEGORIES.md` — it's the canonical categorized view of every installed skill, regenerated automatically after changes.
 
 If `CATEGORIES.md` doesn't exist or is stale, fall back to reading the relevant local registries for the current agent environment:
-- `~/.codex/plugins/cache/` (Codex plugin cache)
-- `~/.agents/skills/` (shared local skills)
-- `~/.agents/.skill-lock.json` (flat skills via npx skills)
-- `~/.claude/plugins/installed_plugins.json` + plugin caches (plugin skills)
+- `~/.agents/skills/` and `~/.agents/.skill-lock.json` (shared `.agents` standard / `npx skills`)
+- `~/.gemini/config/plugins/*/skills/`, `~/.gemini/config/plugins.json`, and `~/.gemini/config/skills.json` (Antigravity `agy` plugins & declared skill paths)
+- `~/.gemini/skills/` (Gemini CLI symlinks)
+- `~/.codex/plugins/cache/` and `~/.codex/skills/` (Codex plugin cache & skills)
+- `~/.claude/plugins/installed_plugins.json` + plugin caches (Claude Code plugins)
 - `~/.claude/skills/` (standalone / skillfish-managed)
 
 ### Step 3 — Match skills to the task
@@ -41,7 +42,7 @@ Go through each relevant category in `CATEGORIES.md`. For each candidate skill, 
 
 ### Step 4 — Rank and recommend
 Give a ranked list (2-5 skills max — more is noise). For each:
-- Full namespaced name (e.g., `impeccable:shape`, not just `shape`)
+- Invocation name for the active runtime (e.g. `plugin:skill` in Claude Code, `$plugin:skill` in Codex, or `/<skill-name>` in Antigravity / `.agents`)
 - One-line reason it fits
 - When in the workflow to use it (pre-work, build, polish, review)
 

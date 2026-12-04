@@ -2,7 +2,7 @@
 
 Operating roles for the assistant you're already using.
 
-A hat is a role the assistant you are talking to puts on and holds across a live session. These are not separate agents, app features or one-off prompts. Codex and Claude adapters stay thin, so the same role works in either host.
+A hat is a role the assistant you are talking to puts on and holds across a live session. These are not separate agents, app features or one-off prompts. Antigravity, Codex, Claude, and `.agents` adapters stay thin, so the same role works in any host.
 
 The pack was called `agents` until 0.2.0. It never contained sub-agents, and the name suggested it did.
 
@@ -50,6 +50,14 @@ Use it when you want the agent to:
 The workflow vendors OpenClaw's `autoreview` skill into this pack. Autoreview is a finite closeout workflow rather than a long-held role; it lives here because it is an operating posture the assistant takes on, not a study or build workflow.
 
 ## Invocation
+
+Antigravity (`agy`):
+
+```text
+/overseer watch the agents on this repo and keep me briefed
+/birdwatch while I test this checkout flow
+/autoreview this branch against the PR base
+```
 
 Codex:
 

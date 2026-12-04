@@ -17,12 +17,12 @@ Once per session, run:
 python3 <skill-dir>/scripts/check.py
 ```
 
-It reports every reference MCP, skill, the brand-systems library and the taste memory across Claude Code, Codex and Gemini, as OK / AUTH / MISSING / OFF / UPDATE, with the fix command for each. It never installs anything.
+It reports every reference MCP, skill, the brand-systems library and the taste memory across Antigravity (`agy`), Claude Code, Codex and Gemini CLI, as OK / AUTH / MISSING / OFF / UPDATE, with the fix command for each. It never installs anything.
 
 - Everything OK: say so in one line and continue.
-- Anything else: show the user the short list with the fix commands and offer to run them. Logins (AUTH) are theirs to do; say exactly where (for example `/mcp` in Claude Code). Paid sources (Refero, Mobbin) are optional: mention once that they exist, never push.
+- Anything else: show the user the short list with the fix commands and offer to run them. Logins (AUTH) are theirs to do; say exactly where (for example `/mcp` in Claude Code, MCP settings in Antigravity, or `/mcp auth` in Gemini CLI). Paid sources (Refero, Mobbin) are optional: mention once that they exist, never push.
 - If the user declines, continue with what is available. Only a missing browser tool (`chrome-devtools`) or missing `impeccable` blocks the full loop; without them, say what is degraded and proceed.
-- **Config is not the same as loaded.** The script reads config files; a session only has the MCP servers that existed when it started. Confirm the reference tools are actually callable in this session (tool names like `mcp__refero__*`, `mcp__mobbin__*`, `mcp__awwwards__*`, `mcp__madegood__*`, `mcp__lazyweb__*`; load deferred tools through the host's tool search). If a configured source is not loaded, tell the user it needs a fresh session (or `/mcp` reconnect) to appear, and list which sources this session can use.
+- **Config is not the same as loaded.** The script reads config files; a session only has the MCP servers that existed when it started. Confirm the reference tools (`refero`, `mobbin`, `awwwards`, `madegood`, `lazyweb`) are actually callable in this session through the active host's MCP mechanism (for example `mcp__<server>__*` in Claude Code, or `call_mcp_tool` / deferred MCP tools in Antigravity). If a configured source is not loaded, tell the user it needs a fresh session (or `/mcp` reconnect) to appear, and list which sources this session can use.
 - **Logged in is not the same as paid.** Refero and Mobbin accept the login but refuse searches without an active plan. Make one cheap real search on each paid source during setup; if it refuses, report it here ("Refero: plan inactive") rather than discovering it mid-research.
 - Taste memory missing: copy `TASTE.template.md` to `~/.agents/taste/TASTE.md` (with the user's agreement) so learning can start.
 
@@ -57,33 +57,14 @@ If a source fails mid-task, say so in one line and use the others. Never replace
 
 ## Load the skills, do not just know them
 
-The infrastructure only helps once loaded. At each step, actually invoke the skills it names through the host's skill mechanism (the Skill tool in Claude Code, `$skill` in Codex) and read the reference files; knowing a skill exists is not using it. Load them when the step starts, not after the user asks.
-
-| Step | Load |
-|---|---|
-| 1b product | `impeccable` (run its `context`; `init` if PRODUCT.md is missing) |
-| 2 references | `refero-design` (when Refero is active), `lazyweb` search skills; `dataviz` for dashboards and analytics; `ui-ux-pro-max` for palette, type and style data |
-| 3 styles | `ui-ux-pro-max`; one of `design-taste-frontend`, `high-end-visual-design`, `frontend-design` as a style lens when useful |
-| 4 system | `impeccable` (`shape`, `typeset`, `colorize`, `layout` as needed); read typography.md and lookdev.md |
-| 4b material | `better-icons`; read assets.md |
-| 5 build | `impeccable`, `emil-design-eng`; `harden` / `onboard` for states; read libraries.md |
-| 6 critique | `impeccable` (`critique`, `polish`, the finish reviewer); `web-design-guidelines`; `webapp-testing` for multi-viewport capture |
-| 7 motion | `motion-director`, then `motion-design` or `motion-design-lottie`, `gsap-*` if GSAP is in use; `web-motion-auditor` and `fixing-motion-performance` to check |
+The infrastructure only helps once loaded. At each step, actually invoke the skills it names through the active host's skill mechanism (the `Skill` tool in Claude Code, `$skill` in Codex, reading `SKILL.md` / `/<skill>` in Antigravity, Gemini CLI, Cursor, or OpenCode) and read the reference files; knowing a skill exists is not using it. Load them when the step starts, not after the user asks. See the per-step skill loading map in [research.md](research.md).
 
 Skip a skill only when the step genuinely does not need it, and say which skills were loaded in the step's report.
 
 ## Two paths
 
-- **Code path (default)** - design and build directly in the project's code. Works in every agent.
-- **Claude Design path** - when the user says "use Claude Design", wants to see designs before code, or wants comps to share and comment on. Claude Design lives on the web (claude.ai/design): designs and prototypes sit on a canvas there, not in the repo. Available only in Claude Code; in Codex or Gemini, say so and use the code path.
-
-On the Claude Design path, the loop is the same, with these changes:
-- Steps 1-2 run as normal; the references still drive everything.
-- Step 3: create the 2-3 directions as Design artifacts (Artifact tool, quickstart intent `design`, which also lists the user's design systems on claude.ai). Share the links; the user compares and comments on the canvas.
-- Step 4: if a design system exists on claude.ai, build on it; otherwise make one from the system written in DESIGN.md.
-- Iterate on the canvas until a direction is approved, logging feedback as in step 8.
-- Then build the approved design in code (steps 5-7), using the artifact as the comp the self-critique compares against.
-- Afterwards, offer `/design-sync` to keep the project's component library and the claude.ai design system in step, so future designs and decks use the same system.
+- **Code path (default)** - design and build directly in the project's code. Works in every agent (Antigravity, Claude Code, Codex, Gemini CLI, Cursor, OpenCode).
+- **Claude Design path** - when the user says "use Claude Design", wants to see designs before code, or wants comps to share and comment on (`claude.ai/design`). Available only in Claude Code; on Antigravity, Codex, Gemini CLI, or other hosts, say so and use the code path. Full steps in [research.md](research.md).
 
 ## The loop
 
@@ -123,29 +104,7 @@ From the product study, name the domain (fintech, security, dev tool, SaaS marke
 
 Structure comes from the domain group; craft comes from the quality group. Never present a quality reference as the domain's gold standard. When a source is thin on the domain (Refero has few security products, for example), say so and look harder elsewhere: Lazyweb, Mobbin, product documentation screenshots, public demos, the products' own marketing pages showing the real UI.
 
-**Research the parts the surface is made of, not just the page.** Without being asked, break the surface into its element types and gather references for each:
-
-| Surface | Element types to research |
-|---|---|
-| dashboard / analytics | KPI tiles, sparklines, trend and area charts, stacked and inline bars, donuts and gauges (sparingly), heatmaps and coverage grids, progress meters, tables with in-cell bars, legends, filters and date pickers, tooltips, empty and loading states. Load the `dataviz` skill for chart form and colour |
-| settings / admin | row anatomy (label, help, control), grouping and section headings, danger zones, save patterns |
-| onboarding / setup | step structure, progress, defaults, review step, first-run and empty states |
-| auth | single-column form, providers, error and recovery states, the brand moment |
-| marketing / landing | hero, proof, feature sections, pricing, footer, the signature visual |
-| detail / report | header summary, evidence blocks, timelines, export and share |
-
-Fan out across **every loaded source**, in parallel where the host allows. Each source sees something the others do not:
-
-| Source | Ask it for |
-|---|---|
-| `refero` | styles for the domain (type, colour, spacing systems), plus screens for the surface |
-| `mobbin` | screens and flows for the surface and its competitors |
-| `lazyweb` | screens, flows, and experiments if the surface converts (signup, pricing, onboarding) |
-| `awwwards` | sites at the quality bar; motion and scroll treatment |
-| `madegood` | typography and brand references |
-| brand `DESIGN.md` files | 2-4 brands in or near the domain, as complete systems |
-| user-provided screenshots and their own past work | the stated taste, weighted highest |
-| live sites (`chrome-devtools` / `playwright`) | product pages, docs and public demos of domain products; measured tokens of the quality references |
+**Research the parts the surface is made of, not just the page.** Without being asked, break the surface into its element types (see the surface-to-elements and source fan-out tables in [research.md](research.md)) and fan out across **every loaded source** in parallel where the host allows (subagents, workflows, or parallel calls) — querying `refero`, `mobbin`, `lazyweb`, `awwwards`, `madegood`, offline brand `DESIGN.md` files, user-provided screenshots, and live sites (`chrome-devtools` / `playwright`).
 
 The brand DESIGN.md files and live capture are free and always available: run them every time, as the baseline that holds even when paid sources refuse or come back thin. Read any reference you saved before writing about it; never cite a screen you have not looked at.
 
@@ -214,7 +173,7 @@ Passing tests and a commit are not this step. Before telling the user to reload 
 - nothing on the TASTE.md Rejected list or in the project's rejections has crept in (re-read the list against the screenshots; for example coloured outlines on cards)
 - it reads at the references' level, not as a template
 
-Use impeccable critique or the finish reviewer for anything substantial. Treat impeccable's detector hook findings as part of this step: when it flags a pattern (a side-stripe accent, say), fix that pattern everywhere it occurs, not only the flagged line, and do not ask the user whether to keep the other instances. The launcher lives at `<impeccable-skill-dir>/scripts/impeccable` (for example `~/.claude/skills/impeccable/scripts/impeccable hooks ignore-value ...`); call it there rather than through npx.
+Use impeccable critique or the finish reviewer for anything substantial. Treat impeccable's detector hook findings as part of this step: when it flags a pattern (a side-stripe accent, say), fix that pattern everywhere it occurs, not only the flagged line, and do not ask the user whether to keep the other instances. The launcher lives at `<impeccable-skill-dir>/scripts/impeccable` (for example `~/.agents/skills/impeccable/scripts/impeccable hooks ignore-value ...`); call it there rather than through npx.
 
 Fix everything you found in one batch, re-check once, then show. Do not hand the user a result with weaknesses you already saw and listed as "next"; fix them first, unless they need a decision only the user can make. Show screenshots, not descriptions.
 

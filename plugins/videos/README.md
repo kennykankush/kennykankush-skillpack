@@ -4,6 +4,15 @@ Opinionated video preproduction workflows for product-launch storyboards, motion
 
 ## Install
 
+### Antigravity (`agy`)
+
+```bash
+agy plugin install https://github.com/kennykankush/skillpack/tree/main/plugins/videos
+# or from a local checkout: agy plugin install ./plugins/videos
+```
+
+Invoke directly via `/storyboard`, `/launch-narrative`, `/style-contract`, `/frame-qa`, `/batch-prep`, and `/motion-handoff`. In Antigravity, `storyboard` pairs natively with the built-in `image-generator` subagent.
+
 ### Codex
 
 From the `skillpack` repo:
@@ -24,7 +33,7 @@ Requires the `kennykankush-skillpack` marketplace added first.
 
 ## Skills
 
-- `videos:storyboard` - creates cohesive storyboard frame sets for product-launch motion graphics using Codex imagegen, with prompt logging and frame-by-frame quality gating.
+- `videos:storyboard` - creates cohesive storyboard frame sets for product-launch motion graphics using the active host's image-generation backend (Antigravity `image-generator` subagent or Codex `$imagegen`), with prompt logging and frame-by-frame quality gating.
 - `videos:launch-narrative` - shapes the hook, promise, voiceover, and beat flow before frames are generated.
 - `videos:style-contract` - distills screenshots, brand assets, and references into a reusable visual contract for cohesive generation.
 - `videos:frame-qa` - reviews generated frames/contact sheets and gives keep/regenerate decisions with targeted notes.

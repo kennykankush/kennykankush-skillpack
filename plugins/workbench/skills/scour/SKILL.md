@@ -94,10 +94,16 @@ memory.
 ## Stays In-Flow — ephemeral with a promote bridge
 
 Scour's output is **momentum**, not an artifact. It returns into the conversation and
-dissolves, like isomorph and potential — no files. Two handoffs, offered never forced:
+dissolves, like isomorph and potential — no files. Three handoffs, offered never forced:
 
-- If a scour cracks open something big enough to deserve keeping, offer to promote it into
-  a `research-report` (which owns persistence and the notes.md + report.html convergence).
+- If a scour surfaced falsifications, external sources, or architectural takeaways that should
+  live in the repo as committed, cold-agent-readable Markdown with zero ceremony, hand off to
+  `immortalise` (`<project-root>/immortalise/`).
+- If the user wants to benchmark our product/UX/architecture against category leaders and
+  engineer moves *beyond* the gold standard, hand off to `novelty` (which uses `scour` as its
+  live Opening Book engine).
+- If a scour cracks open something big enough to deserve a standalone visual browser report,
+  offer to promote it into a `research-report` (which owns `notes.md` + Quarto `report.html`).
 - If a scour reveals our *code* is doing something the wrong or outdated way, point at it
   — "this might be worth a `bedrock` finding" — but scour itself never writes files and
   never edits code.

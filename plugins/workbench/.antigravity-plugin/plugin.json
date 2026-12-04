@@ -1,0 +1,33 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "workbench",
+  "displayName": "Workbench",
+  "version": "0.16.0",
+  "description": "Portable dev workbench for codebase mastery, foundation audits, journey sweeps, frontend design, research, immortalisation, novelty beyond gold standards, decisions, memory, and skill tooling.",
+  "suggestedPrompts": [
+    "DEVOUR this codebase before we change it.",
+    "Immortalise this research and locked plan under immortalise/.",
+    "Map the totality of this space with provable coverage."
+  ],
+  "author": {
+    "name": "kennykankush",
+    "url": "https://github.com/kennykankush"
+  },
+  "homepage": "https://github.com/kennykankush/skillpack/tree/main/plugins/workbench",
+  "repository": "https://github.com/kennykankush/skillpack",
+  "license": "MIT",
+  "keywords": [
+    "workbench",
+    "devour",
+    "bedrock",
+    "gauntlet",
+    "frontend",
+    "research",
+    "memory",
+    "skills",
+    "totality",
+    "scour",
+    "immortalise",
+    "novelty"
+  ]
+}

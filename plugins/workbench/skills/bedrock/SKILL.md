@@ -122,7 +122,7 @@ And the limit-test taxonomy for feature flows — push each important flow past 
 ### 1. Read the vision
 
 Read `VISION.md` if it exists at the repo root (the vision skill's artifact), then
-README, CLAUDE.md / AGENTS.md, and any stated product intent before judging anything.
+README, CLAUDE.md / AGENTS.md / GEMINI.md, and any stated product intent before judging anything.
 Sediment is structure that serves no vision — you cannot tell sediment from ambition
 without knowing what the building is trying to be. "Light" never means lobotomized.
 

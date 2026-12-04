@@ -27,7 +27,7 @@ Never hand-draw an icon that a set already has.
 |---|---|
 | unDraw, Storyset, Open Peeps, Humaaans | Free, recolourable to the palette. Common; restyle so they do not read as stock |
 | Recraft (MCP: `recraft-ai/mcp-recraft-server`) | Paid API key. Generates consistent vector illustration and icon styles; good for a custom set |
-| Image generation (Codex imagegen, Claude-adjacent generators) | Hero art, logo exploration, textures. Generate several, pick, then vectorise or clean up |
+| Image generation (Antigravity `image-generator` subagent, Codex `$imagegen`, or configured image MCP) | Hero art, logo exploration, textures. Generate several, pick, then vectorise or clean up |
 | `impeccable-asset-producer` agent | Turns an approved comp's references into clean reusable raster assets |
 
 ## 3D

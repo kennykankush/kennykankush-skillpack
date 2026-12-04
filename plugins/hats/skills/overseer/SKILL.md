@@ -298,6 +298,7 @@ When the watch ends, update the top of the watch log and tell the user:
 
 ## Host adapters
 
+- Antigravity (`agy`): `/overseer` or natural language. Use `schedule` (one-shot timers / cron) for unattended watches and `send_message` / subagents / `/swarm` for same-host agent relay.
 - Claude Code: `/hats:overseer`, or natural language.
 - Codex: `$hats:overseer`, or natural language.
-- Any host: the same inputs apply. The project to watch, the agents in scope, the boundaries, the delivery channels available, and where the watch log lives.
+- Any `.agents` host (Cursor, OpenCode, Gemini CLI, Copilot, Windsurf): the same inputs apply — the project to watch, the agents in scope, the boundaries, the delivery channels available, and where the watch log lives.

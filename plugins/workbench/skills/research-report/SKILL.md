@@ -1,6 +1,7 @@
 ---
 name: research-report
-description: Run a deep research dive on any topic and either produce a polished Quarto HTML report (official mode — files written to research/<umbrella>/<title>/) or reply with structured findings inline (scan mode — no files). Use when the user invokes $workbench:research-report, /workbench:research, /workbench:scan, or says "research X for me", "do a deep dive on X", "give me a quick read on X", "what's the state of X", "scan X for me", "write up findings on X". Covers maximum surface area across web, Reddit, GitHub, ProductHunt, docs, papers, and any other available sources. Always converges output to exactly notes.md + report.html (official mode) or a structured chat reply (scan mode). Never proliferates files.
+description: Run a deep research dive on any topic and either produce a polished Quarto HTML report (official mode — files written to research/<umbrella>/<title>/) or reply with structured findings inline (scan mode — no files). Use when the user invokes /research-report, $workbench:research-report, /workbench:research, /workbench:scan, or says "research X for me", "do a deep dive on X", "give me a quick read on X", "what's the state of X", "scan X for me", "write up findings on X". Covers maximum surface area across web, Reddit, GitHub, ProductHunt, docs, papers, and any other available sources. Always converges output to exactly notes.md + report.html (official mode) or a structured chat reply (scan mode). Never proliferates files.
+compatibility: Official mode requires bash, curl, and Quarto (auto-bootstrapped on macOS/Linux); scan mode has no local binary dependencies
 ---
 
 # research-report
@@ -10,15 +11,14 @@ Two-mode research workflow. Same engine, two output destinations.
 ## When to use
 
 Trigger on:
-- `$workbench:research-report official <topic>` — Codex official mode (files written, persistent)
-- `$workbench:research-report scan <topic>` — Codex scan mode (chat reply only, ephemeral)
-- `/workbench:research <topic>` — official mode (files written, persistent)
-- `/workbench:scan <topic>` — scan mode (chat reply only, ephemeral)
+- `/research-report official <topic>` / `/research-report scan <topic>` — Antigravity (`agy`) & universal `.agents`
+- `$workbench:research-report official <topic>` / `$workbench:research-report scan <topic>` — Codex
+- `/workbench:research <topic>` / `/workbench:scan <topic>` — Claude Code
 - Natural language: "research X", "deep dive on Y", "give me a quick read on Z", "scan W", "what's the state of V", "write up findings on U"
 
 Skip when:
-- Quick fact lookup → use WebSearch directly
-- Single-link extraction → use WebFetch directly
+- Quick fact lookup → use the host's web search tool directly
+- Single-link extraction → fetch the page directly
 - Code question about a known library → use docs lookup
 - Anything where the answer is one paragraph → just answer inline
 

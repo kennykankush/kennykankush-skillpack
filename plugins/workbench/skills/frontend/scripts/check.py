@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Check the frontend skill's infrastructure across Claude Code, Codex and Gemini.
+"""Check the frontend skill's infrastructure across Antigravity (agy), Claude Code, Codex and Gemini CLI.
 
 Prints one line per item (OK / AUTH / MISSING / UPDATE / OFF) with the fix command,
 then a summary. Read-only: it never installs anything. Exit code is 0 when everything
 the current host needs is ready, 1 otherwise.
 
-Usage: check.py [--host claude|codex|gemini|all] [--no-network]
+Usage: check.py [--host agy|claude|codex|gemini|all] [--no-network]
 """
 import json, os, re, shutil, subprocess, sys
 from pathlib import Path
@@ -62,12 +62,46 @@ def run(cmd, timeout=40):
 
 def add_cmd(host, name):
     kind, target, _ = MCPS[name]
+    if host == "agy":
+        return f"agy mcp add {name} {target}"
     if host == "claude":
         return f"claude mcp add --scope user --transport http {name} {target}" if kind == "http" else f"claude mcp add --scope user {name} -- {target}"
     if host == "codex":
         return f"codex mcp add {name} --url {target}" if kind == "http" else f"codex mcp add {name} -- {target}"
     entry = {"httpUrl": target} if kind == "http" else {"command": target.split()[0], "args": target.split()[1:]}
     return f'add "{name}": {json.dumps(entry)} under mcpServers in ~/.gemini/settings.json'
+
+
+def check_agy():
+    statuses = {}
+    out = run(["agy", "mcp", "list"], timeout=20)
+    for line in out.splitlines()[1:]:
+        parts = line.split()
+        if len(parts) >= 3:
+            statuses[parts[0]] = parts[2].lower()
+
+    servers = {}
+    for cfg_path in (HOME / ".gemini/config/mcp_config.json", HOME / ".gemini/antigravity-cli/mcp_config.json"):
+        if cfg_path.exists():
+            try:
+                servers.update(json.loads(cfg_path.read_text()).get("mcpServers", {}))
+            except Exception:
+                pass
+
+    for name in MCPS:
+        st = statuses.get(name)
+        if st == "enabled":
+            row("OK", f"agy mcp {name}")
+        elif st == "disabled":
+            row("OFF", f"agy mcp {name}", "disabled", f"agy mcp enable {name}")
+        elif name in servers:
+            entry = servers[name]
+            if isinstance(entry, dict) and entry.get("disabled"):
+                row("OFF", f"agy mcp {name}", "disabled in mcp_config.json", f"agy mcp enable {name}")
+            else:
+                row("OK", f"agy mcp {name}")
+        else:
+            row("MISSING", f"agy mcp {name}", MCPS[name][2], add_cmd("agy", name))
 
 
 def check_claude():
@@ -105,15 +139,38 @@ def check_gemini():
             "" if name in servers else add_cmd("gemini", name) + "; then /mcp auth " + name)
 
 
+def _load_json_entries(path):
+    if not path.exists():
+        return []
+    try:
+        data = json.loads(path.read_text())
+        return [Path(os.path.expanduser(e["path"])) for e in data.get("entries", []) if isinstance(e, dict) and e.get("path")]
+    except Exception:
+        return []
+
+
 def skill_dirs():
-    dirs = [HOME / ".agents/skills", HOME / ".claude/skills", HOME / ".codex/skills", HOME / ".gemini/skills"]
+    dirs = [
+        HOME / ".agents/skills",
+        HOME / ".claude/skills",
+        HOME / ".codex/skills",
+        HOME / ".gemini/skills",
+        HOME / ".gemini/config/skills",
+    ]
     dirs += list((HOME / ".claude/plugins/cache").glob("*/*/*/skills"))
+    dirs += list((HOME / ".codex/plugins/cache").glob("*/*/*/skills"))
+    dirs += list((HOME / ".gemini/config/plugins").glob("*/skills"))
+    dirs += _load_json_entries(HOME / ".gemini/config/skills.json")
+    for pdir in _load_json_entries(HOME / ".gemini/config/plugins.json"):
+        if pdir.is_dir():
+            dirs += list(pdir.glob("*/skills"))
     return dirs
 
 
 def check_skills():
+    dirs = skill_dirs()
     for name, (required, source) in SKILLS.items():
-        found = next((d / name / "SKILL.md" for d in skill_dirs() if (d / name / "SKILL.md").exists()), None)
+        found = next((d / name / "SKILL.md" for d in dirs if (d / name / "SKILL.md").exists()), None)
         if not found:
             row("MISSING", f"skill {name}", "required" if required else "optional", source)
             continue
@@ -141,7 +198,7 @@ def check_files():
             f"mkdir -p {TASTE.parent} && cp {TEMPLATE} {TASTE}")
 
 
-hosts = {"claude": check_claude, "codex": check_codex, "gemini": check_gemini}
+hosts = {"agy": check_agy, "claude": check_claude, "codex": check_codex, "gemini": check_gemini}
 for h, fn in hosts.items():
     if HOST in (h, "all") and shutil.which(h):
         fn()
